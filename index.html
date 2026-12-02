@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人作品集 · Portfolio</title>
+<style>
+  :root {
+    --bg: #f7f0d9;
+    --bg-2: #ece0b8;
+    --paper: #fffbf0;
+    --ink: #2b2218;
+    --ink-2: #6b5a46;
+    --red: #d8362a;
+    --red-2: #a8261d;
+    --brown: #6e5a2e;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.7; }
+  a { color: inherit; }
+  h1, h2, h3, h4 { font-family: var(--serif); }
+  html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3, html[lang="en"] h4 { font-family: "DM Serif Display", Georgia, serif; }
+  p { color: var(--ink-2); }
+
+  /* 右上角：首页 + 中英文切换 */
+  .topctl { position: fixed; top: 0; right: 0; height: 64px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .tbtn { all: unset; cursor: pointer; font-size: 14px; font-weight: 700; padding: 9px 16px; white-space: nowrap; background: var(--ink); color: var(--paper); }
+  .tbtn:hover { background: var(--red); }
+  .seg { display: flex; border: 1.5px solid var(--ink); }
+  .seg button { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 8px 14px; background: var(--paper); color: var(--ink); }
+  .seg button.on { background: var(--ink); color: var(--paper); }
+  .tbtn:active, .enter:active, .seg button:active { transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.35); }
+
+  /* 右侧细长索引条：跟随滚动高亮当前分类 */
+  .index { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 25; display: flex; flex-direction: column; width: 36px; background: var(--paper); border: 1.5px solid var(--ink); opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .index.show { opacity: 1; pointer-events: auto; }
+  .index button { all: unset; cursor: pointer; flex: none; padding: 12px 0; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--ink); border-bottom: 1px solid var(--ink); }
+  .index button:last-child { border-bottom: 0; }
+  .index button:hover { background: var(--bg-2); }
+  .index button.on { background: var(--red); color: var(--paper); }
+
+  /* 首屏 */
+  .cover { display: grid; grid-template-columns: 42% 1fr; height: 100vh; min-height: 560px; border-bottom: 1.5px solid var(--ink); position: relative; }
+  .cover-photo { position: relative; overflow: hidden; }
+  .cover-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 40%; transform-origin: 54% 40%; animation: coverIn 1.6s cubic-bezier(.2,.7,.2,1) both; }
+  .cover-text { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 56px 110px 56px 72px; max-width: 760px; }
+  .cover-text h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.1; color: var(--ink); }
+  .cover-text .role { font-size: 15px; font-weight: 700; color: var(--red); letter-spacing: .04em; }
+  .cover-text .intro { font-size: 17px; color: var(--ink-2); max-width: 460px; }
+  .enter { all: unset; cursor: pointer; align-self: flex-start; font-size: 16px; font-weight: 700; padding: 12px 30px; background: var(--red); color: var(--paper); border: 1.5px solid var(--ink); margin-top: 34px; }
+  .enter:hover { background: var(--ink); color: var(--paper); }
+  .enter:focus { outline: none; }
+  .cover-text > button.enter { animation: rise .9s cubic-bezier(.2,.7,.2,1) .48s both; text-align: left; margin-left: 0; padding-left: 6px; font-family: var(--serif); font-size: 20px; letter-spacing: .08em; }
+  html[lang="en"] .cover-text > button.enter { font-family: "DM Serif Display", Georgia, serif; }
+  .cover-text .intro b { color: var(--ink); font-weight: 700; }
+  .cover-text > * { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .cover-text > *:nth-child(2) { animation-delay: .12s; }
+  .cover-text > *:nth-child(3) { animation-delay: .24s; }
+  .cover-text > *:nth-child(4) { animation-delay: .36s; }
+  .cover-text > *:nth-child(5) { animation-delay: .48s; }
+  @keyframes coverIn { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+
+  .sec { padding: 72px 110px 80px 72px; }
+  .wrap { max-width: 1000px; }
+  .label { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--paper); background: var(--ink); padding: 3px 10px; }
+  h2 { font-size: 36px; margin: 14px 0 10px; line-height: 1.2; color: var(--ink); }
+  h2 em { font-style: normal; color: var(--red); }
+  .lead { font-size: 17px; max-width: 640px; margin-bottom: 36px; }
+  .rule { border: 0; border-top: 1.5px solid var(--ink); margin: 0 0 36px; }
+
+  /* 履历 */
+  .resume h3 { font-size: 22px; margin: 34px 0 10px; color: var(--ink); }
+  .resume h3:first-child { margin-top: 0; }
+  .entry { border-top: 1px solid var(--ink); padding: 12px 0; }
+  .entry:last-child { border-bottom: 1px solid var(--ink); }
+  .entry .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-weight: 700; color: var(--ink); }
+  .entry p { font-size: 15px; margin-top: 6px; }
+  .entry .head > span:first-child { font-variant-numeric: tabular-nums; }
+  .skill-row { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--ink); font-size: 15px; }
+  .skill-row:last-child { border-bottom: 1px solid var(--ink); }
+  .skill-row b { font-family: var(--serif); color: var(--red); }
+  .en-only { display: none; }
+  .play-btn { display: block; box-sizing: border-box; width: 100%; text-align: center; align-self: stretch; padding: 14px 28px; background: var(--red); color: var(--paper); border: 1.5px solid var(--ink); font-family: var(--serif); font-size: 16px; font-weight: 700; text-decoration: none; }
+  .play-btn:hover { background: var(--ink); }
+  html[lang="en"] .en-only { display: inline; }
+  html[lang="en"] .zh-only { display: none; }
+
+  /* 文件夹 */
+  .folder-list { display: flex; flex-direction: column; }
+  #f-game { order: 1; border: none; background: transparent; }
+  #f-game .fbody { row-gap: 72px; }
+  .outline table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0; }
+  .outline th, .outline td { border: 1px solid var(--ink); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .outline th { color: var(--ink); background: var(--bg-2); font-weight: 700; }
+  #f-proj { order: 2; border: none; background: transparent; }
+  #f-ops { order: 3; border: none; background: transparent; }
+  #f-copy { border: none; background: transparent; }
+  #f-copy .fbody { row-gap: 72px; }
+  #f-copy .fbody > .item:not(.doc-body) { display: none; }
+  .doc-body .outline { gap: 14px; }
+  .doc-body mark.hl { background: #fff3b0; color: inherit; padding: 0 2px; }
+  .outline.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+  .outline.gallery img { margin: 0; }
+  #f-ops .fbody { row-gap: 72px; }
+  #f-ops .fbody > .item:nth-child(2) h4::before { content: "二、"; }
+  #f-copy { order: 4; }
+  .folder { position: relative; margin-bottom: 26px; border: 1.5px solid var(--ink); background: var(--paper); }
+  .ftab { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; font-family: var(--serif); font-size: 24px; font-weight: 700; background: var(--ink); color: var(--paper); border-radius: 12px 12px 0 0; }
+  .folder:nth-of-type(even) .ftab { background: var(--red); }
+  .ftab:hover { filter: brightness(1.08); }
+  .ftab .sign { font-family: var(--sans); font-size: 22px; }
+  .ftab .sign::before { content: "+"; }
+  .folder.open .ftab .sign::before { content: "\2212"; }
+  .ftab:active { transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.35); }
+  .fbody { display: none; padding: 22px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .folder.open .fbody { display: grid; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  .item { border: 1.5px solid var(--ink); background: var(--bg); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .item h4 { font-size: 19px; color: var(--ink); }
+  .item p { font-size: 15px; }
+  .item .foot { font-size: 13px; color: var(--brown); margin-top: auto; padding-top: 8px; }
+  .item.wide { grid-column: 1 / -1; border: none; background: transparent; padding: 0; }
+  #f-proj .fbody > .item:nth-child(1) h4::before { content: "一、"; }
+  .item.wide .foot { display: none; }
+  #f-proj .fbody > .item:nth-child(2) h4::before { content: "二、"; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .shots img { width: 100%; height: auto; display: block; }
+  .outline { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); font-size: 14px; margin-top: 6px; }
+  .outline h5 { font-size: 15px; color: var(--ink); margin-top: 10px; }
+  .outline h6 { font-size: 14px; color: var(--red); margin-top: 6px; }
+  .outline ol, .outline ul { padding-left: 1.4em; }
+  .outline li { margin: 4px 0; }
+  .outline p { font-size: 14px; }
+  .outline img { width: 100%; height: auto; display: block; margin: 8px 0; }
+  #f-proj .fbody { row-gap: 72px; }
+  #f-proj .outline { font-size: 15px; }
+  #f-proj .outline h5 { font-size: 19px; }
+  #f-proj .outline h6 { font-size: 17px; }
+  #f-proj .outline p { font-size: 15px; }
+
+  footer { border-top: 1.5px solid var(--ink); padding: 22px 72px 22px 72px; font-size: 14px; color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .topctl { height: auto; padding: 8px 10px; }
+    .index { display: none; }
+    .cover { grid-template-columns: 1fr; height: auto; min-height: 0; }
+    .cover-photo { height: 60vh; }
+    .cover-text { padding: 36px 22px 48px; }
+    .sec { padding: 56px 18px 60px; }
+    .skill-row { grid-template-columns: 1fr; gap: 4px; }
+    footer { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topctl">
+  <button class="tbtn" id="home-btn" data-zh="首页" data-en="Home">首页</button>
+  <div class="seg" role="group" aria-label="language">
+    <button data-lang="zh" class="on">中文</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<nav class="index" aria-label="section index">
+  <button data-target="f-game" data-zh="游戏策划" data-en="Games">游戏策划</button>
+  <button data-target="f-proj" data-zh="项目策划" data-en="Projects">项目策划</button>
+  <button data-target="f-ops" data-zh="媒介运营" data-en="Media">媒介运营</button>
+  <button data-target="f-copy" data-zh="广告文案" data-en="Copy">广告文案</button>
+</nav>
+
+<!-- 首屏 -->
+<section class="cover" id="cover">
+  <div class="cover-photo"><img src="img/cover.jpg" alt="张乐"></div>
+  <div class="cover-text">
+    <h1 data-zh="张 乐" data-en="Joyce Zhang">张 乐</h1>
+    <p class="intro" data-zh="哲学硕士" data-en="MA in Philosophy">哲学硕士</p>
+    <p class="intro" data-zh="曾就职于 <b>YouTube 头部账号公司</b>" data-en="Formerly at a <b>leading YouTube channel company</b>">曾就职于 <b>YouTube 头部账号公司</b></p>
+    <p class="intro" data-zh="专精 <b>项目策划、文案设计、新媒体运营</b>" data-en="Specialising in <b>project planning, copywriting and design, and new media operations</b>">专精 <b>项目策划、文案设计、新媒体运营</b></p>
+    <button class="enter" id="enter" data-zh="认识我 →" data-en="Know more →">认识我 →</button>
+  </div>
+</section>
+
+<!-- 认识我：简历 -->
+<section class="sec" id="about">
+  <div class="wrap resume">
+    <span class="label" data-zh="个人简历" data-en="Resume">个人简历</span>
+    <h2 data-zh="张乐 · <em>内容策划与营销</em>" data-en="Joyce Zhang · <em>Content &amp; Marketing</em>">张乐 · <em>内容策划与营销</em></h2>
+    <hr class="rule">
+
+    <h3 data-zh="教育背景" data-en="Education">教育背景</h3>
+    <div class="entry">
+      <div class="head"><span data-zh="【985】四川大学 | 哲学 | 硕士" data-en="Sichuan University (985)|Philosophy|MA">【985】四川大学 | 哲学 | 硕士</span><span data-zh="2023.09—2026.06" data-en="2023.09—2026.06">2023.09—2026.06</span></div>
+      <p data-zh="GPA 3.91/4.0；年级排名 7/42；研究生会干事；获校级奖学金 3 次。" data-en="GPA 3.91/4.0; ranked 7th of 42; graduate student union officer; 3 university scholarships.">GPA 3.91/4.0；年级排名 7/42；研究生会干事；获校级奖学金 3 次。</p>
+    </div>
+    <div class="entry">
+      <div class="head"><span data-zh="【211】云南大学 | 汉语言文学 | 学士" data-en="Yunnan University (211)|Chinese Language and Literature|BA">【211】云南大学 | 汉语言文学 | 学士</span><span data-zh="2019.09—2023.06" data-en="2019.09—2023.06">2019.09—2023.06</span></div>
+      <p data-zh="GPA 3.76/4.0；年级排名 3/120；文学院学生会主席团成员；获校级奖学金 4 次。" data-en="GPA 3.76/4.0; ranked 3rd of 120; School of Liberal Arts student council presidium; 4 university scholarships.">GPA 3.76/4.0；年级排名 3/120；文学院学生会主席团成员；获校级奖学金 4 次。</p>
+    </div>
+
+    <h3 data-zh="核心技能" data-en="Core skills">核心技能</h3>
+    <div class="skill-row"><b data-zh="游戏策划" data-en="Game planning">游戏策划</b><span data-zh="专注策略类（e.g.文明VII）与经营类（e.g.星露谷物语）游戏，精通玩法机制与数值平衡；曾独立完成游戏策划，并基于 Unity 引擎实现落地。" data-en="Focused on strategy games (e.g. Civilization VII) and management games (e.g. Stardew Valley), with a strong command of gameplay mechanics and numerical balancing; independently completed a game design and implemented it in Unity.">专注策略类（e.g.文明VII）与经营类（e.g.星露谷物语）游戏，精通玩法机制与数值平衡；曾独立完成游戏策划，并基于 Unity 引擎实现落地。</span></div>
+    <div class="skill-row"><b data-zh="项目策划" data-en="Project planning">项目策划</b><span data-zh="在校期间曾参与五个创新创业项目，在其中三项中担任负责人，统筹撰写项目计划书并推动项目落地。" data-en="Took part in five innovation and entrepreneurship projects during university, serving as project lead for three; oversaw proposal writing and drove project execution.">在校期间曾参与五个创新创业项目，在其中三项中担任负责人，统筹撰写项目计划书并推动项目落地。</span></div>
+    <div class="skill-row"><b data-zh="广告营销" data-en="Advertising &amp; marketing">广告营销</b><span data-zh="曾担任文案写手，撰写过 Meta 平台广告脚本、杂志长文软广、微信视频号脚本、微信公众号推文、小红书账号贴文及知乎软广等，相关作品均已落地。" data-en="Served as a copywriter, writing Meta ad scripts, long-form magazine advertorials, WeChat Channels scripts, WeChat Official Account articles, Rednote posts and Zhihu advertorials, all of which were delivered and published.">曾担任文案写手，撰写过 Meta 平台广告脚本、杂志长文软广、微信视频号脚本、微信公众号推文、小红书账号贴文及知乎软广等，相关作品均已落地。</span></div>
+    <div class="skill-row"><b><span class="zh-only">语言能力</span><span class="en-only">Languages</span></b><span><span class="zh-only">英语等级 CET-6，能熟练应对日常沟通和书面语写作。</span><span class="en-only">English: CET-6; able to handle everyday communication and written work with confidence.</span></span></div>
+
+    <h3 data-zh="实习经历" data-en="Internships">实习经历</h3>
+    <div class="entry">
+      <div class="head"><span data-zh="Thinkstar Online Limited（关联 YouTube 73 万订阅频道）| 广告投放与内容策划 | 实习" data-en="Thinkstar Online Limited (linked to a 730K-subscriber YouTube channel)|Ad buying &amp; content planning|Intern">Thinkstar Online Limited（关联 YouTube 73 万订阅频道）| 广告投放与内容策划 | 实习</span><span data-zh="2026.09—2026.11" data-en="2026.09—2026.11">2026.09—2026.11</span></div>
+      <p data-zh="独立策划三场访谈，三场均已完成拍摄并纳入发布排期。" data-en="Independently planned three interviews; all three have been filmed and scheduled for publication.">独立策划三场访谈，三场均已完成拍摄并纳入发布排期。</p>
+    </div>
+    <div class="entry">
+      <div class="head"><span data-zh="成都市一筑一事文化传播有限公司 | 创意出版品牌编辑 | 实习" data-en="Chengdu Yizhu Yishi Culture Media|Creative publishing brand editor|Intern">成都市一筑一事文化传播有限公司 | 创意出版品牌编辑 | 实习</span><span data-zh="2025.11—2026.02" data-en="2025.11—2026.02">2025.11—2026.02</span></div>
+      <p data-zh="独立筛选并撰写新书《社区》中的游戏推介部分；<span style='background-color: rgb(247, 240, 217);'>参与文案校对，以及访谈项目的整体设计与落地；</span>参与该书推广项目的执行与品牌沟通。" data-en="Independently selected and wrote the game recommendation section of the new book Community; proofread copy and took part in the design and delivery of interview projects; took part in promotion project execution and brand communication for the book.">独立筛选并撰写新书《社区》中的游戏推介部分；<span style='background-color: rgb(247, 240, 217);'>参与文案校对，以及访谈项目的整体设计与落地；</span>参与该书推广项目的执行与品牌沟通。</p>
+    </div>
+    <div class="entry">
+      <div class="head"><span data-zh="海外生活方式 KOL（8 万粉丝）| 商务助理与写手 | 兼职" data-en="Overseas lifestyle KOL (80K followers)|Business assistant &amp; writer|Part-time">海外生活方式 KOL（8 万粉丝）| 商务助理与写手 | 兼职</span><span data-zh="2023.05—2023.07" data-en="2023.05—2023.07">2023.05—2023.07</span></div>
+      <p data-zh="拆解品牌 Brief，策划并完成产品测评与推广内容；对接品牌 PR，完成内容交付。" data-en="Broke down brand briefs and planned and delivered product reviews and promotional content; liaised with brand PR to complete content delivery.">拆解品牌 Brief，策划并完成产品测评与推广内容；对接品牌 PR，完成内容交付。</p>
+    </div>
+    <div class="entry">
+      <div class="head"><span data-zh="昆明杰初教育信息咨询有限公司|内容运营 | 兼职" data-en="Kunming Jiechu Education Consulting|Content operations|Part-time">昆明杰初教育信息咨询有限公司|内容运营 | 兼职</span><span data-zh="2023.03—2023.09" data-en="2023.03—2023.09">2023.03—2023.09</span></div>
+      <p data-zh="策划并撰写 30 篇科普视频脚本，全部完成拍摄并发布于微信视频号。" data-en="Planned and wrote 30 science-explainer video scripts; all were filmed and published on WeChat Channels.">策划并撰写 30 篇科普视频脚本，全部完成拍摄并发布于微信视频号。</p>
+    </div>
+
+    <h3 data-zh="项目经历" data-en="Projects">项目经历</h3>
+    <div class="entry">
+      <div class="head"><span data-zh="小红书穿搭账号「Joyce 的审美笔记」" data-en="Rednote Fashion Account “Joyce's Aesthetic Notes”">小红书穿搭账号「Joyce 的审美笔记」</span></div>
+      <p data-zh="从零起号，首月未投流获得 630 余名粉丝；爆款视频获11000＋播放。" data-en="Built the account from scratch; 630+ followers in the first month with no paid promotion; a viral video reached 11,000+ views.">从零起号，首月未投流获得 630 余名粉丝；爆款视频获11000＋播放。</p>
+    </div>
+    <div class="entry">
+      <div class="head"><span data-zh="闻香识云大 | 云南大学校园文创香水项目 | 项目总负责人" data-en="Wenxiang Shiyunda|Yunnan University campus perfume project|Project lead">闻香识云大 | 云南大学校园文创香水项目 | 项目总负责人</span><span data-zh="2020.10—2021.10" data-en="2020.10—2021.10">2020.10—2021.10</span></div>
+      <p data-zh="策划校园文创项目，协作推进设计与推广，其中团队所设计的香水瓶”匿名杏“获全国高校数字艺术设计大赛国家级三等奖。" data-en="Planned the campus-culture project and coordinated design and promotion; the team’s perfume bottle “Anonymous Apricot” won a national third prize at the National College Digital Art Design Competition.">策划校园文创项目，协作推进设计与推广，其中团队所设计的香水瓶”匿名杏“获全国高校数字艺术设计大赛国家级三等奖。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 作品：四个文件夹 -->
+<section class="sec" id="folders" style="padding-top:0;">
+  <div class="wrap">
+    <span class="label" data-zh="案例" data-en="Cases">案例</span>
+    <h2 data-zh="作品集" data-en="Portfolio">作品集</h2>
+    <p style="margin-bottom:28px;" data-zh="点击展开以查看详细内容。" data-en="Click to expand for details.">点击展开以查看详细内容。</p>
+    <div class="folder-list">
+
+    <div class="folder open" id="f-proj">
+      <button class="ftab" data-zh="项目策划" data-en="Project planning"><span>项目策划</span><span class="sign"></span></button>
+      <div class="fbody">
+        <div class="item wide"><h4 data-zh="访谈策划" data-en="Interview planning">访谈策划</h4><p data-zh="为访谈设计问题框架与大纲，其中 3 份已用于实际访谈。以下是其中一个访谈案例。" data-en="Designed question frameworks and outlines for interviews, three of which were used in real interviews. One interview case is shown below.">为访谈设计问题框架与大纲，其中 3 份已用于实际访谈。以下是其中一个访谈案例。</p><div class="outline">
+<h5>开场</h5>
+<p>嘿，我是小船，欢迎来到我的频道。</p>
+<p>今天我们邀请到一位特别的嘉宾。他们的人工智能营销课程参与人数非常多，多到创下了吉尼斯世界纪录。让我们掌声欢迎 Reeve（和 Jackson）！</p>
+<p>Reeve 是来自马来西亚的数字营销创业家。他教普通人用 AI 掌握一项技能，从而独立接单赚美元。</p>
+<h5>访谈问题</h5>
+<p>问题路径：怎么开始 → 怎么一次次转向 → 为什么最后选择这种生意与生活</p>
+<h6>经历背景</h6>
+<ol>
+<li>可以跟大家分享一下，你们最开始为什么想去创业？
+<ul>
+<li>我了解到 Reeve 15 岁就开始在亚马逊上卖手表。当时小小年纪的你，是怎么想到要这样赚钱的？第一张订单是怎么来的？</li>
+<li>早年你在创业路上受到的最大一次打击，或者印象最深刻的一次失败是什么？
+<ul><li>这次失败有没有影响你后来做生意的方式？</li></ul></li>
+</ul></li>
+</ol>
+<h6>创业经历：数次转向</h6>
+<ol start="2">
+<li>我其实很好奇你和哥哥 Jackson 平时的合作模式。我一直是自己独自创业，即使后来有了团队，拿主意还是完全由我一个人来拿。你和 Jackson 创办 Funnel Duo Media 去服务本地企业时，是怎么分工的？你们共事时有没有出现过分歧？比如对客户、市场或产品方向的判断，有没有出现过完全不一样的情况？如果意见相左，那到底听谁的？</li>
+<li>我知道 2018 年时，你们公司服务的主要还是马来西亚本地的中小企业。到了 2019 年，你们就转向了美国市场，开始赚美元。当时遇到了什么事情，让你们意识到应该换市场赚美元，而不是继续深耕优化服务？</li>
+<li>在我看来，你们似乎一直在换赛道，从电商、软件、数字营销，再走到现在的 AI 教育。这些大的转向背后有什么契机和原因呢？
+<ul>
+<li>不断换赛道，对你们来说最大的成本是什么？</li>
+<li>在你现在选择的这条赛道上，普通人想赚到钱的关键，是使用 AI 技能的熟练程度，还是存在某种不可替代的个人能力？如果有，你觉得是什么？</li>
+</ul></li>
+</ol>
+<h6>关于自由</h6>
+<ol start="5">
+<li>Reeve 的个人网站写到，2023 年你想追求自由，不想被大公司困住，于是和 Jackson 从马来西亚一家当时已经做得很成功的 B2B 公司退出。但你们现在创办的公司规模也不小，这样看你的选择似乎有矛盾。你现在对自由的理解还和之前一样吗？你理解的自由是什么？
+<ul><li>公司变大后，你们各自的生活有没有发生什么大的改变？</li></ul></li>
+<li>假如现在能让你回到 15 岁，见到刚卖出第一支手表的自己。如果只能让他早一点明白一件事，你最希望他懂得什么？</li>
+</ol>
+<h5>结尾</h5>
+<p>再次感谢 Reeve（和 Jackson）今天来到我的频道，分享你们在创业中的真实经验！我是小船。如果想了解更多关于网络创业的知识，欢迎订阅我的频道！</p>
+</div>
+<div class="foot" style="display:none" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
+        <div class="item wide"><h4 data-zh="商业项目策划" data-en="Business project planning">商业项目策划</h4><p data-zh="统筹闻香识云大校园文创香水项目，从用户问卷、产品设计到校园店销售全程参与。以下是项目计划书的部分内页。" data-en="Led the Wenxiang Shiyunda campus perfume project, taking part throughout from user surveys and product design to campus shop sales. Selected pages from the project proposal are shown below.">统筹闻香识云大校园文创香水项目，从用户问卷、产品设计到校园店销售全程参与。以下是项目计划书的部分内页。</p><div class="shots"><img src="img/wenxiang-cover.jpg" alt="闻香识云大封面"><img src="img/wenxiang-01.jpg" alt="目录页一"><img src="img/wenxiang-02.jpg" alt="目录页二"><img src="img/wenxiang-03.jpg" alt="第一章 项目简介"></div><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
+      </div>
+    </div>
+
+    <div class="folder" id="f-game">
+      <button class="ftab" data-zh="游戏策划" data-en="Game planning"><span>游戏策划</span><span class="sign"></span></button>
+      <div class="fbody">
+        <div class="item wide"><h4 data-zh="分拣赚钱小游戏" data-en="Sort-and-Earn Mini-game">分拣赚钱小游戏</h4><p data-zh="该游戏为本人策划设计的《地铁人生》（下附完整策划案）中被捕入狱后会触发的小游戏，点击即可试玩。" data-en="A mini-game I designed for my planning project Subway Life (full design document below), triggered after the player is arrested and jailed. Click to play.">该游戏为本人策划设计的《地铁人生》（下附完整策划案）中被捕入狱后会触发的小游戏，点击即可试玩。</p><div class="outline"><img src="img/sort-game.png" alt="分拣赚钱小游戏截图"></div><div class="outline"><a class="play-btn" href="https://joycezhang1922-dev.github.io/jailsort2026/" target="_blank" rel="noopener"><span class="zh-only">点击试玩</span><span class="en-only">Play now</span></a></div><div class="foot" data-zh="试玩链接待补充" data-en="Play link to come">试玩链接待补充</div></div>
+        <div class="item wide" id="gameplan"><h4>《地铁人生》策划案（精简版）</h4><p>通勤模拟 + 社交 + 经济策略 + 轻量叙事</p>
+<div class="outline">
+<h5>概述</h5>
+<ul><li>一句话：玩家是每天通勤的上班族，在一段地铁线路中与陌生人相遇、互助、学习或犯错。到站出站即结束一局，结算为一段“人生切片”。</li><li>类型：通勤模拟 + 社交 + 经济策略 + 轻量叙事</li><li>单局时长：约 30 分钟（一段线路）</li><li>引擎：Unity</li><li>画风：写实场景与真实交互为主；像素风小游戏作为世界内的设备存在</li></ul>
+<h5>世界观</h5>
+<ul><li>地铁是一个暂时封闭的社区。乘客每天相遇，到站后各自散去。</li><li>关系需要主动延续，否则出站后消失。</li><li>地铁同时提供食物、金钱、知识与休息，是城市里少数可以“停下来”的空间。</li><li>不同城市的地铁有不同的规则与人群。</li></ul>
+<h5>核心循环</h5>
+<ol><li>上车：选择线路与出发站，查看任务和状态（体力、金钱、物资）。</li><li>乘车中：学习、社交、互助与交易、休息与工作。</li><li>换乘与到站：每站有乘客上下，可能出现事件（抽查、拥挤、突发停运）。</li><li>下车：到达终点并出站，结束本局。</li><li>结算：生成人生切片与结局标签。</li></ol>
+<h5>国家与地铁规则</h5>
+<p>每个国家是一套可配置的规则文件，玩家选择出发城市后进入对应规则。</p>
+<table><thead><tr><th>地区</th><th>入口规则</th><th>列车运行（隐藏规则，不写在游戏说明中）</th></tr></thead><tbody>
+<tr><td>意大利</td><td>验票为主，可能随机抽查</td><td>存在明显波动，可能晚点也可能早到，换乘窗口较紧</td></tr>
+<tr><td>法国</td><td>验票为主，可能随机抽查</td><td>存在轻微波动</td></tr>
+<tr><td>中国</td><td>必须安检，排队耗时，禁止部分违禁品</td><td>准点运行；不接受贿赂</td></tr>
+<tr><td>日本</td><td>必须买票过闸机，高峰拥挤，礼仪规范</td><td>准点运行</td></tr>
+</tbody></table>
+<p>已完成原型：意大利铁路（网页版，5 站，约 30 分钟），用于验证晚点、早到与换乘窗口。</p>
+<h5>票务、罚金与入狱</h5>
+<ul><li>欧洲地区无闸机，可以不买票直接进站。被抽查后罚款为票价的 10 倍。</li><li>中国与日本必须买票，没钱进不了站。</li><li>被抓后：钱够则支付罚金，不入狱；钱不够则入狱，通过劳动小游戏攒够罚金后出狱。</li><li>期望风险：不买票的期望成本 = 被抓概率 × 10 × 票价。被抓概率超过约 10% 时，买票更划算。</li></ul>
+<h5>经济与物资</h5>
+<ul><li>物资：消耗品（食物、饮水）、材料（零件、纸张）、可出售物品。</li><li>金钱来源：卖艺、工作、出售物资、互助报酬。</li><li>用途：买票（解锁高级线路与站点）、制作补给品、支付罚金、交易。</li><li>背包有容量上限。</li></ul>
+<h5>扒手、偷窃与警觉度</h5>
+<ul><li>扒手：玩家也会遭遇扒手，可通过观察、贴身包或防护动作应对。被偷的物资可通过追击小游戏找回。</li><li>偷窃（可选路线）：偷取 NPC 的物资。被抓则按 10 倍价值支付罚金，钱不够则入狱。</li><li>偷到的物资可以直接用于制作和出售。</li><li>警觉度：同一 NPC 被偷一次 +1，达到阈值后拒绝靠近。警觉度随时间或换站衰减。被偷的 NPC 会通知站务，站内巡查强度小幅上升，随时间衰减。</li><li>社区代价：偷窃会降低周围人的信任，影响互助、交易与关系值。</li></ul>
+<h5>社交与关系</h5>
+<ul><li>每位乘客有关系值，范围 -100 至 100。聊天、分享、帮忙会提升关系。</li><li>到站前可以选择交换联系方式、约定下次同车，或让关系消失。</li><li>关系类型：陌生人、车友、朋友、恋人、仇人。</li><li>同一乘客多局出现时，关系可跨局累积。</li></ul>
+<h5>任务</h5>
+<ul><li>通用任务（每局都有）：按时到达、在不被罚款的前提下完成行程、送达指定物品、与一名乘客完成互动。</li><li>国家任务：按城市变化，例如欧洲的验票应对、中国的安检效率、日本的高峰换乘。</li></ul>
+<h5>胜利条件与评分</h5>
+<ul><li>必达：完成通用任务，不被带离站，到达终点并出站。</li><li>评分：任务完成率、时间、违规次数、被抓次数，给出 S、A、B、C 等级。</li><li>隐藏：在非中国地区被抓后，可尝试贿赂查票员（规则不写在游戏说明中）。完成隐藏路径可解锁特殊结局。</li></ul>
+<h5>结局与结算</h5>
+<ul><li>下车时生成人生切片，包括：关系、技能、物资与金钱、声望、本局关键事件。</li><li>系统据此生成结局文字与标签，例如“守时的旅人”“精明的生意人”“边缘的旅人”。</li></ul>
+<h5>局外成长</h5>
+<ul><li>解锁新的车站与城市。</li><li>解锁职业或起始身份，影响初始资源。</li><li>解锁知识卡，在之后的局中使用。</li><li>解锁长线人物，在后续局中再次遇到。</li></ul>
+<h5>美术与音效</h5>
+<ul><li>主世界：写实场景与真实比例的车厢、站台、售票机、安检口。交互包括对话、拾取、搜查、打开物品栏。</li><li>像素小游戏：作为世界内的设备存在，不作为主画风。</li><li>配套规格：像素美术规格（ART_SPEC.md）、音效规格（SOUND_SPEC.md）。</li></ul>
+<h5>小游戏</h5>
+<p>原则：小游戏由世界内的设备或人物触发，结束后只返回结果（线索、金钱、关系或时间的变化），不直接修改主游戏状态。</p>
+<table><thead><tr><th>小游戏</th><th>入口</th><th>作用</th><th>状态</th></tr></thead><tbody>
+<tr><td>入狱分拣（像素小人）</td><td>入狱时</td><td>攒罚金出狱</td><td>规格已完成（SPEC、ART、SOUND、MASTER_BRIEF），待实现</td></tr>
+<tr><td>扒手追击</td><td>被偷的瞬间</td><td>找回被偷物资</td><td>待设计</td></tr>
+<tr><td>售票机对位</td><td>售票机或闸机前</td><td>买到正确的票</td><td>待设计</td></tr>
+<tr><td>证词对质</td><td>与乘客争执或被查票时</td><td>化解冲突，获得线索</td><td>待设计</td></tr>
+<tr><td>手机消除</td><td>乘客的手机</td><td>打发时间，可一起玩提升关系</td><td>待设计</td></tr>
+<tr><td>街机节奏</td><td>车厢或站台的街机</td><td>有投币成本，赚取少量金钱或体力</td><td>待设计</td></tr>
+</tbody></table>
+<h5>技术与里程碑</h5>
+<ul><li>原型一（已完成）：意大利铁路网页版，验证晚点、早到与换乘。</li><li>原型二（进行中）：入狱分拣小游戏，用 Unity 实现，按 MASTER_BRIEF.md 执行。</li><li>主游戏原型：一节车厢、三名乘客、一条线路，接入经济与到站结算。</li><li>经济与偷窃：物资、票、罚金、扒手、警觉度。</li><li>结算与局外成长：人生切片、结局、车站、职业、知识卡。</li><li>打磨：写实美术、音效、平衡。</li></ul>
+</div></div>
+      </div>
+    </div>
+
+    <div class="folder" id="f-copy">
+      <button class="ftab" data-zh="广告文案" data-en="Ad copy"><span>广告文案</span><span class="sign"></span></button>
+      <div class="fbody">
+        <div class="item"><h4 data-zh="广告文案" data-en="Ad copy">广告文案</h4><p data-zh="撰写 4 条广告稿，负责文案、图片及视频素材与 CTA 设计；直播投放首场带来 632 条注册。" data-en="Wrote four ad scripts, covering copy, image and video materials and CTA design; the first live-stream campaign brought 632 sign-ups.">撰写 4 条广告稿，负责文案、图片及视频素材与 CTA 设计；直播投放首场带来 632 条注册。</p><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
+        <div class="item"><h4 data-zh="自媒体短视频脚本" data-en="Short-video scripts">自媒体短视频脚本</h4><p data-zh="30 篇科普短视频脚本，全部拍摄发布，带来 40 余位家长主动询价。" data-en="30 science-explainer short-video scripts, all filmed and published; drew 40+ parents asking about enrolment.">30 篇科普短视频脚本，全部拍摄发布，带来 40 余位家长主动询价。</p><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
+        <div class="item"><h4 data-zh="杂志文稿" data-en="Magazine features">杂志文稿</h4><p data-zh="围绕社区文化与城市生活的采访稿，整理为出版稿件。" data-en="Interview features on community culture and city life, organised for publication.">围绕社区文化与城市生活的采访稿，整理为出版稿件。</p><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
+        <div class="item wide doc-body"><h4>一、口播广告案例</h4>
+<div class="outline">
+<ul><li>参考：室内场景（电脑做道具） <a href="https://www.facebook.com/share/r/19fjNAFH9s/?mibextid=wwXIfr" target="_blank" rel="noopener">参考链接</a></li><li>素材：随机选择素材 <a href="https://drive.google.com/file/d/1jjQ7BAxZRzwLF9UByBoFMDCCNBAwBG5L/view?usp=share_link" target="_blank" rel="noopener">素材链接</a></li><li>剪辑注意：需要配乐</li></ul>
+<p>（笔记本电脑屏幕对着观众，按下按键开始滚动）</p>
+<p>滚动选项包括：</p>
+<ul><li>接案服务</li><li>做课卖课</li><li>做电商</li><li>搞代购</li><li>做短视频涨粉变现</li><li>经营自媒体接业配</li></ul>
+<p>[转盘停住；笔指向屏幕]</p>
+<p><mark class="hl">今天抽到的是：做课卖课。</mark></p>
+<p><mark class="hl">给我 5 分钟，我先来研究一下这个怎么做。</mark></p>
+<p>[拿起《做课天书》，先不用展示这本书的封面，开始疖狂翻页，假装看记笔记研究]</p>
+<p>[切到自己拿着手机的口播画面]</p>
+<p><mark class="hl">OK，现在我已经完全搞懂了！做课不是把知识录成视频就好，还要把你的经验整理成一套别人听得懂、跟着做得到的方法。</mark></p>
+<p>[拿起《做课天书》封面对着镜头]</p>
+<p><mark class="hl">想要做课卖课，第一步，打开这本做课天书。</mark></p>
+<p>[翻到“做课 6 大 SOP”相关页面]</p>
+<p><mark class="hl">第二步，跟着做课 6 大 SOP，从课程定位、内容规划，到测试需求和设计定价，一步步把你的专业和经验，整理成一门线上课程。</mark></p>
+<p>[手指书上相关内容；翻到工具或范例页]</p>
+<p><mark class="hl">书里也整理了具体步骤和实用工具，让你知道每一步可以怎么开始，不用对着空白页，不知道从哪里下手。</mark></p>
+<p>[回到人像；拿着《做课天书》用自拍角度对着镜头]</p>
+<p><mark class="hl">只要跟着我的做课 6 大 SOP，复制我的做课逻辑，你也能把自己的专业和经验，一步步整理成线上课程。</mark></p>
+<p><mark class="hl">CTA：那你接下来该怎么开始呢？</mark></p>
+<p><mark class="hl">第一步，这本 60 多页的实战天书拿回去，从头看到尾，里面我把如何从 0 做知识付费、在网络上不花一分钱获客到成交统统讲得明明白白。</mark></p>
+<p><mark class="hl">接下来再送你一堂公开课，告诉你如何搭建自动化的线上生意。</mark></p>
+<p><mark class="hl">看完了这些，如果你决定好要行动，我再给你这 7 大做课工具包，你照搬我的工具和模板，马上能落地。</mark></p>
+<p><mark class="hl">所有教学和福利就在下面的链接，在我后悔之前，赶紧领走吧！</mark></p>
+</div>
+</div>
+<div class="item wide doc-body"><h4>二、杂志品牌软广</h4>
+<div class="outline gallery">
+<img src="img/mag-01.jpg" alt="杂志软广第1页">
+<img src="img/mag-02.jpg" alt="杂志软广第2页">
+<img src="img/mag-03.jpg" alt="杂志软广第3页">
+<img src="img/mag-04.jpg" alt="杂志软广第4页">
+<img src="img/mag-05.jpg" alt="杂志软广第5页">
+</div></div>
+      </div>
+    </div>
+
+    <div class="folder" id="f-ops">
+      <button class="ftab" data-zh="媒介运营" data-en="Media operations"><span>媒介运营</span><span class="sign"></span></button>
+      <div class="fbody">
+        <div class="item wide"><h4 data-zh="小红书平台—Joyce的审美笔记" data-en="Rednote – Joyce's Aesthetic Notes">小红书平台—Joyce的审美笔记</h4><p data-zh="从零运营个人账号，首月未投流获得 630 余名粉丝。" data-en="Built a personal account from zero; 630+ followers in the first month with no paid promotion.">从零运营个人账号，首月未投流获得 630 余名粉丝。</p>
+<div class="outline">
+<img src="img/rednote-01.png" alt="小红书账号截图">
+<h5>账号概述</h5>
+<p>基于自身长期阅读日系时尚杂志、关注穿搭内容的兴趣，在 2026 年 6 月，我以“日杂穿搭”作为切入点开始运营小红书账号。依据个人审美能力及每月更新的日杂资源，账号目前已在 1 个月内稳定输出图文与视频内容共 24 条，粉丝数 614 个，粉丝男女比例均衡，多数为 25–34 岁、分布于一线城市、注重生活品质的用户。</p>
+<p>账号运营整体思路如下：</p>
+<h5>前期调研与对标分析</h5>
+<p>账号启动初期，我筛选了与自身定位接近、粉丝量在 1 万以内的小红书穿搭账号作为对标对象。相比成熟的头部账号，这类账号与初创账号所处的阶段更接近，其内容增长路径、选题方式和用户反馈对我来说更具有参考价值。我重点观察其在数月内实现明显粉丝增长的爆款内容，并进行拆解。</p>
+<p>主要分析维度包括：</p>
+<ul><li>高表现视频的选题方向</li><li>视频开头及内容切入方式</li><li>内容结构与信息密度</li><li>标题、封面及表达形式</li><li>哪类内容更容易带来关注转化</li><li>评论区用户高频讨论的问题</li><li>用户主动提出的内容需求</li><li>用户对博主及内容风格的反馈</li></ul>
+<p>其中，评论区是重点观察对象。相比单纯看播放量，评论区能够更直接反映用户真正关注的问题，以及下一阶段潜在的内容需求。</p>
+<p>最终将对标账号分析结果整理为选题和内容策划依据，形成：账号筛选 → 高表现内容拆解 → 评论区需求分析 → 提炼用户需求 → 转化为自身选题。通过前期对标降低内容试错成本，再结合自身账号数据持续验证和调整。</p>
+<h5>内容定位</h5>
+<h6>1. 内容方向</h6>
+<ul><li>日系杂志潮流解析</li><li>品牌、单品及搭配逻辑介绍</li><li>男装风格与搭配</li><li>美式休闲风、法式文艺风等具体风格如何亚洲化</li></ul>
+<p>输出的内容并非简单的搬运，而是对已有信息进行：筛选 → 整理 → 提炼 → 个人化理解与表达。</p>
+<p>内容形式：初期以图文内容为主，后续根据平台流量表现逐渐转向视频内容。</p>
+<h5>目标用户与内容策略</h5>
+<h6>1. 初始用户定位</h6>
+<p>账号初期预设核心用户为：25–35 岁女性穿搭用户。但实际运营后发现，该人群相关内容在短期增长和关注转化方面表现有限，因此开始测试男装内容。</p>
+<h6>2. 用户画像调整</h6>
+<p>首条重点男装内容发布后，流量表现明显优于此前内容，目前浏览量接近 1 万，同时男性用户的点击和关注意愿更强。</p>
+<p>因此，账号内容策略由单一女性穿搭逐步调整为：</p>
+<ul><li>男装内容作为主要增长方向，女装内容作为补充；</li></ul>
+<p>具体比例根据后台粉丝性别分布、点击表现和关注转化持续动态调整。</p>
+<h6>3. 用户策略逻辑</h6>
+<p>账号不会长期依赖预设用户画像，而是根据真实数据持续修正。</p>
+<h5>单条内容生产 SOP</h5>
+<h6>1. 确定选题</h6>
+<p>基于日杂或时尚领域最新潮流，并充分考虑用户需求，明确内容的核心方向，例如：</p>
+<ul><li>日系通勤</li><li>美式休闲</li><li>文艺复古</li><li>英伦绅士</li></ul>
+<h6>2. 设定目标用户</h6>
+<p>提前设定本条内容主要面向的人群，筛选因素包含（排名前后体现考虑的先后顺序）：</p>
+<ul><li>性别</li><li>年龄</li><li>穿搭需求</li><li>使用场景</li></ul>
+<h6>3. 内容产出流程</h6>
+<p>（待补充）</p>
+<h5>数据监测与内容迭代</h5>
+<p>每条内容发布后，基于对小红书推流机制的研究，重点观察前 24–48 小时的数据表现。</p>
+<h6>1. 核心指标（以单条内容的后台观测为例）</h6>
+<img src="img/rednote-02.png" alt="单条内容后台数据一"><img src="img/rednote-03.png" alt="单条内容后台数据二">
+<h6>2. 数据复盘及调整措施</h6>
+<ul><li>封面点击率——调整封面制作</li><li>用户观看趋势（几秒退出率）——调整视频时长和叙述节奏</li><li>内容是否匹配目标用户（涨粉的粉丝画像）——调整内容核心面向</li><li>哪类内容关注转化更高（单条视频涨粉量）——调整策划文案</li></ul>
+<h5>账号运营机制</h5>
+<p>为提高内容生产效率，逐步建立以下内容资产：</p>
+<ul><li>选题库</li><li>素材库</li><li>风格案例库</li><li>用户需求库</li><li>数据记录表</li></ul>
+<h5>商业化路径</h5>
+<h6>第一阶段：广告合作</h6>
+<p>账号初期以用户增长和内容稳定性为核心，同时在粉丝量达到 5000 左右时，会尝试品牌广告、产品推广等基础商业合作。但考虑到穿搭赛道中非真人出镜账号广告议价能力有限，因此广告不作为唯一且主要的商业模式。</p>
+<h6>第二阶段：付费咨询</h6>
+<p>当账号积累一定规模的精准用户和信任后，将逐步测试一对一线上穿搭咨询。服务内容包括：</p>
+<ul><li>穿搭风格定位</li><li>单品选择建议</li><li>色彩搭配建议</li><li>品牌推荐</li><li>场景化穿搭建议</li><li>衣橱优化建议</li></ul>
+</div><div class="foot" data-zh="单篇最高浏览近 1.2 万" data-en="Top video nearly 12K views">单篇最高浏览近 1.2 万</div></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<footer>
+  <div><span class="zh-only">所有图片和文字，未经授权不得使用，侵权必究。合作&amp;邀约请联系 <a href="mailto:joycezhang1922@gmail.com">joycezhang1922@gmail.com</a>。</span><span class="en-only">All images and text are protected. Unauthorised use is prohibited and will be prosecuted. For collaborations and enquiries, contact <a href="mailto:joycezhang1922@gmail.com">joycezhang1922@gmail.com</a>.</span></div>
+</footer>
+
+<script>
+  // 首页
+  document.getElementById('home-btn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  // 认识我：滑到简历
+  document.getElementById('enter').addEventListener('click', () => document.getElementById('about').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+  // 文件夹展开 / 收起
+  document.querySelectorAll('.ftab').forEach(b => b.addEventListener('click', () => b.parentElement.classList.toggle('open')));
+
+  // 右侧索引条：点击跳转并展开，滚动时高亮当前分类
+  const indexBtns = document.querySelectorAll('.index button');
+  indexBtns.forEach(b => b.addEventListener('click', () => {
+    const f = document.getElementById(b.dataset.target);
+    f.classList.add('open');
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  function spy() {
+    const aboutTop = document.getElementById('about').getBoundingClientRect().top;
+    document.querySelector('.index').classList.toggle('show', aboutTop < window.innerHeight * 0.5);
+    let cur = null; let best = -Infinity;
+    ['f-proj', 'f-game', 'f-copy', 'f-ops'].forEach(id => {
+      const t = document.getElementById(id).getBoundingClientRect().top;
+      if (t < window.innerHeight * 0.45 && t > best) { best = t; cur = id; }
+    });
+    indexBtns.forEach(b => b.classList.toggle('on', b.dataset.target === cur));
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+
+  // 中英文切换
+  function setLang(next) {
+    document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN';
+    document.title = next === 'en' ? 'Joyce Zhang · Portfolio' : '张乐 · 作品集 · Portfolio';
+    document.querySelectorAll('.ftab').forEach(b => { b.querySelector('span').innerHTML = next === 'en' ? b.dataset.en : b.dataset.zh; });
+    document.querySelectorAll('[data-zh][data-en]:not(.ftab)').forEach(el => {
+      el.innerHTML = next === 'en' ? el.dataset.en : el.dataset.zh;
+    });
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.lang === next));
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+</script>
+</body>
+</html>
