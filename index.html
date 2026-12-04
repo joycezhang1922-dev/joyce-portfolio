@@ -20,27 +20,10 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
   body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.7; }
-  a { color: inherit; }
+  a { color: #1a5fd0; text-decoration: underline; }
   h1, h2, h3, h4 { font-family: var(--serif); }
   html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3, html[lang="en"] h4 { font-family: "DM Serif Display", Georgia, serif; }
   p { color: var(--ink-2); }
-
-  /* 右上角：首页 + 中英文切换 */
-  .topctl { position: fixed; top: 0; right: 0; height: 64px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
-  .tbtn { all: unset; cursor: pointer; font-size: 14px; font-weight: 700; padding: 9px 16px; white-space: nowrap; background: var(--ink); color: var(--paper); }
-  .tbtn:hover { background: var(--red); }
-  .seg { display: flex; border: 1.5px solid var(--ink); }
-  .seg button { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 8px 14px; background: var(--paper); color: var(--ink); }
-  .seg button.on { background: var(--ink); color: var(--paper); }
-  .tbtn:active, .enter:active, .seg button:active { transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.35); }
-
-  /* 右侧细长索引条：跟随滚动高亮当前分类 */
-  .index { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 25; display: flex; flex-direction: column; width: 36px; background: var(--paper); border: 1.5px solid var(--ink); opacity: 0; pointer-events: none; transition: opacity .4s; }
-  .index.show { opacity: 1; pointer-events: auto; }
-  .index button { all: unset; cursor: pointer; flex: none; padding: 12px 0; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--ink); border-bottom: 1px solid var(--ink); }
-  .index button:last-child { border-bottom: 0; }
-  .index button:hover { background: var(--bg-2); }
-  .index button.on { background: var(--red); color: var(--paper); }
 
   /* 首屏 */
   .cover { display: grid; grid-template-columns: 42% 1fr; height: 100vh; min-height: 560px; border-bottom: 1.5px solid var(--ink); position: relative; }
@@ -90,68 +73,109 @@
   html[lang="en"] .en-only { display: inline; }
   html[lang="en"] .zh-only { display: none; }
 
-  /* 文件夹 */
-  .folder-list { display: flex; flex-direction: column; }
-  #f-game { order: 1; border: none; background: transparent; }
-  #f-game .fbody { row-gap: 72px; }
+
+  /* 右上角：首页 + 四个分类（黑红交替）+ 中英文 */
+  .topctl { position: fixed; top: 0; right: 0; height: 64px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .tbtn { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; font-weight: 700; padding: 9px 16px; white-space: nowrap; background: var(--ink); color: var(--paper); }
+  .tbtn.bk { background: var(--ink); }
+  .tbtn.rd { background: var(--red); }
+  .tbtn:hover { filter: brightness(1.2); }
+  .tbtn.has-menu::after { content: " ▾"; }
+  .tbtn:active, .enter:active, .seg button:active, .back:active, .optbtn:active, .catseg:active, .wopt:active { transform: translate(1px, 1px); }
+  .seg { display: flex; border: 1.5px solid var(--ink); }
+  .seg button { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 8px 14px; background: var(--paper); color: var(--ink); }
+  .seg button.on { background: var(--ink); color: var(--paper); }
+
+  .dd { position: relative; }
+  .ddpanel { position: absolute; top: calc(100% + 8px); left: 0; min-width: 240px; background: var(--paper); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px; z-index: 40; display: flex; flex-direction: column; gap: 4px; }
+  .ddpanel[hidden] { display: none; }
+  .wopt { all: unset; cursor: pointer; box-sizing: border-box; padding: 9px 12px; font-size: 15px; color: var(--ink); border-left: 3px solid var(--red); }
+  .wopt:hover { background: var(--red); color: var(--paper); }
+
+  /* 作品集区块：一个大长方形，分成四个小长方形 */
+  .catbox { display: flex; border: 2px solid var(--ink); background: var(--paper); }
+  .catseg { all: unset; cursor: pointer; flex: 1 1 0; box-sizing: border-box; text-align: center; padding: 30px 12px; font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--paper); background: var(--ink); border-right: 2px solid var(--paper); }
+  .catseg:last-child { border-right: 0; }
+  .catseg:nth-child(even) { background: var(--red); }
+  .catseg:hover { filter: brightness(1.12); }
+
+  /* 页面视图：作品页与分类页 */
+  .view { display: none; padding: 56px 110px 80px 72px; }
+  .view.show { display: block; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  .view .wrap { max-width: 1000px; }
+  .view h2 { font-size: 34px; margin: 14px 0 6px; }
+  .back { all: unset; cursor: pointer; display: inline-block; font-size: 14px; font-weight: 700; color: var(--ink); border-bottom: 1.5px solid var(--ink); margin-bottom: 8px; }
+  .back:hover { color: var(--red); border-color: var(--red); }
+  .optlist { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; max-width: 560px; }
+  .optbtn { all: unset; cursor: pointer; box-sizing: border-box; padding: 16px 24px; font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--paper); background: var(--ink); border-radius: 12px; }
+  .optbtn:nth-child(even) { background: var(--red); }
+  .optbtn:hover { filter: brightness(1.12); }
+  .work-body { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+  .work-body > p { font-size: 17px; }
+  .subhead { font-size: 26px; margin-top: 48px; color: var(--ink); border-top: 1.5px solid var(--ink); padding-top: 18px; }
+  .view mark.hl { background: #fff3b0; color: inherit; padding: 0 2px; }
+
+  /* 作品内容样式 */
+  .outline { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); font-size: 15px; margin-top: 6px; }
+  .outline h5 { font-size: 19px; color: var(--ink); margin-top: 10px; }
+  .outline h6 { font-size: 17px; color: var(--red); margin-top: 6px; }
+  .outline ol, .outline ul { padding-left: 1.4em; }
+  .outline li { margin: 4px 0; }
+  .outline p { font-size: 15px; }
+  .outline img { width: 100%; height: auto; display: block; margin: 8px 0; }
   .outline table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0; }
   .outline th, .outline td { border: 1px solid var(--ink); padding: 6px 8px; text-align: left; vertical-align: top; }
   .outline th { color: var(--ink); background: var(--bg-2); font-weight: 700; }
-  #f-proj { order: 2; border: none; background: transparent; }
-  #f-ops { order: 3; border: none; background: transparent; }
-  #f-copy { border: none; background: transparent; }
-  #f-copy .fbody { row-gap: 72px; }
-  #f-copy .fbody > .item:not(.doc-body) { display: none; }
-  .doc-body .outline { gap: 14px; }
-  .doc-body mark.hl { background: #fff3b0; color: inherit; padding: 0 2px; }
   .outline.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
   .outline.gallery img { margin: 0; }
-  #f-ops .fbody { row-gap: 72px; }
-  #f-ops .fbody > .item:nth-child(2) h4::before { content: "二、"; }
-  #f-copy { order: 4; }
-  .folder { position: relative; margin-bottom: 26px; border: 1.5px solid var(--ink); background: var(--paper); }
-  .ftab { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; font-family: var(--serif); font-size: 24px; font-weight: 700; background: var(--ink); color: var(--paper); border-radius: 12px 12px 0 0; }
-  .folder:nth-of-type(even) .ftab { background: var(--red); }
-  .ftab:hover { filter: brightness(1.08); }
-  .ftab .sign { font-family: var(--sans); font-size: 22px; }
-  .ftab .sign::before { content: "+"; }
-  .folder.open .ftab .sign::before { content: "\2212"; }
-  .ftab:active { transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.35); }
-  .fbody { display: none; padding: 22px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-  .folder.open .fbody { display: grid; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
-  .item { border: 1.5px solid var(--ink); background: var(--bg); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
-  .item h4 { font-size: 19px; color: var(--ink); }
-  .item p { font-size: 15px; }
-  .item .foot { font-size: 13px; color: var(--brown); margin-top: auto; padding-top: 8px; }
-  .item.wide { grid-column: 1 / -1; border: none; background: transparent; padding: 0; }
-  #f-proj .fbody > .item:nth-child(1) h4::before { content: "一、"; }
-  .item.wide .foot { display: none; }
-  #f-proj .fbody > .item:nth-child(2) h4::before { content: "二、"; }
   .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
   .shots img { width: 100%; height: auto; display: block; }
-  .outline { display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); font-size: 14px; margin-top: 6px; }
-  .outline h5 { font-size: 15px; color: var(--ink); margin-top: 10px; }
-  .outline h6 { font-size: 14px; color: var(--red); margin-top: 6px; }
-  .outline ol, .outline ul { padding-left: 1.4em; }
-  .outline li { margin: 4px 0; }
-  .outline p { font-size: 14px; }
-  .outline img { width: 100%; height: auto; display: block; margin: 8px 0; }
-  #f-proj .fbody { row-gap: 72px; }
-  #f-proj .outline { font-size: 15px; }
-  #f-proj .outline h5 { font-size: 19px; }
-  #f-proj .outline h6 { font-size: 17px; }
-  #f-proj .outline p { font-size: 15px; }
+  .doc-table-wrap { overflow-x: auto; margin: 10px 0; }
+  .doc-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .doc-table td { border: 1px solid var(--ink); padding: 6px 8px; vertical-align: top; color: var(--ink-2); }
+  .outline mark.hl { background: #fff3b0; color: inherit; padding: 0 2px; }
+  .outline strong { color: var(--ink); }
+  .doc-body-text img { width: auto; max-width: 360px; height: auto; display: block; margin: 14px auto; }
+  .doc-table img { display: block; width: auto; max-width: 100%; max-height: 300px; height: auto; margin: 6px auto; }
+  .doc-table td:has(img) { text-align: center; }
+  .doc-body-text a, a { color: #1a5fd0; text-decoration: underline; }
+  .doc-body-text a:hover { color: #0b3f9e; }
+  .slide-block { margin-bottom: 36px; }
+  .slide-imgs { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; margin: 12px 0 18px; }
+  .slide-imgs img { width: 230px; max-width: 100%; height: auto; display: block; margin: 0; }
+  .slide-imgs img.wide { flex-basis: 100%; width: 100%; max-width: 520px; margin: 0 auto; }
+  .slide-imgs.wall { display: grid; justify-content: center; gap: 8px; margin: 12px 0 18px; }
+  .slide-imgs.wall img { width: 100%; max-width: none; height: auto; aspect-ratio: 1 / 1; object-fit: cover; margin: 0; }
+  .slide-imgs.wall.wall-sq4 { grid-template-columns: repeat(2, minmax(0, 210px)); }
+  .slide-imgs.wall.wall-3sq { grid-template-columns: repeat(3, minmax(0, 190px)); }
+  .slide-imgs.wall.wall-2sq { grid-template-columns: repeat(2, minmax(0, 230px)); }
+  .slide-imgs.wall.wall-2r { margin: 12px auto 18px; width: 568px; max-width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slide-imgs.wall.wall-2r img { aspect-ratio: 3 / 2; object-fit: contain; background: #fff; }
+  .slide-imgs.row568 { width: 568px; max-width: 100%; margin: 0 auto 18px; }
+  .slide-imgs.row568 img, .slide-imgs.row568 img.wide { width: 100%; max-width: none; margin: 0; }
+  .ads-tbl tr:first-child td { background: #1F4E79; }
+  .ads-tbl tr:first-child td span { color: #fff !important; }
+  .ads-tbl td:first-child { white-space: nowrap; width: 1%; padding-right: 14px; }
+  .slide-imgs.wall.wall-phone { grid-template-columns: repeat(3, minmax(0, 170px)); }
+  .slide-imgs.wall.wall-phone img { aspect-ratio: 1 / 2; }
 
   footer { border-top: 1.5px solid var(--ink); padding: 22px 72px 22px 72px; font-size: 14px; color: var(--ink-2); }
 
   @media (max-width: 860px) {
-    .topctl { height: auto; padding: 8px 10px; }
-    .index { display: none; }
+    .topctl { height: auto; flex-wrap: wrap; justify-content: flex-end; padding: 8px 10px; }
+    .tbtn { font-size: 13px; padding: 8px 10px; }
+    .ddpanel { right: 0; left: auto; }
     .cover { grid-template-columns: 1fr; height: auto; min-height: 0; }
     .cover-photo { height: 60vh; }
     .cover-text { padding: 36px 22px 48px; }
     .sec { padding: 56px 18px 60px; }
     .skill-row { grid-template-columns: 1fr; gap: 4px; }
+    .catbox { flex-wrap: wrap; }
+    .catseg { flex: 1 1 50%; padding: 22px 8px; font-size: 19px; }
+    .catseg:nth-child(2) { border-right: 0; }
+    .view { padding: 56px 18px 60px; }
+    .outline.gallery { grid-template-columns: 1fr 1fr; }
+    .shots { grid-template-columns: 1fr; }
     footer { padding: 22px 18px; }
   }
 </style>
@@ -159,19 +183,30 @@
 <body>
 
 <div class="topctl">
-  <button class="tbtn" id="home-btn" data-zh="首页" data-en="Home">首页</button>
+  <button class="tbtn bk" id="home-btn" data-zh="首页" data-en="Home">首页</button>
+  <div class="dd">
+    <button class="tbtn rd has-menu" aria-expanded="false" data-zh="游戏策划" data-en="Game planning">游戏策划</button>
+    <div class="ddpanel" hidden>
+      <button class="wopt" data-go="g-gameplan" data-zh="《地铁人生》策划案" data-en="Subway Life: Design Document">《地铁人生》策划案</button>
+      <button class="wopt" data-go="g-ads" data-zh="游戏广告营销策划" data-en="Game Advertising & Marketing Plan">游戏广告营销策划</button>
+    </div>
+  </div>
+  <div class="dd">
+    <button class="tbtn bk has-menu" aria-expanded="false" data-zh="项目策划" data-en="Project planning">项目策划</button>
+    <div class="ddpanel" hidden>
+      <button class="wopt" data-go="p-interview" data-zh="访谈策划" data-en="Interview Planning">访谈策划</button>
+      <button class="wopt" data-go="p-business" data-zh="商业项目策划" data-en="Business Project Planning">商业项目策划</button>
+      <button class="wopt" data-go="p-kol" data-zh="达人种草策划" data-en="KOL Seeding Campaign Plan">达人种草策划</button>
+      <button class="wopt" data-go="p-consult" data-zh="商业咨询服务营销策划" data-en="Business Consulting Marketing Plan">商业咨询服务营销策划</button>
+    </div>
+  </div>
+  <button class="tbtn rd" data-go="o-rednote" data-zh="媒介运营" data-en="Media operations">媒介运营</button>
+  <button class="tbtn bk" data-go="b-mag" data-zh="品牌软广" data-en="Brand advertorials">品牌软广</button>
   <div class="seg" role="group" aria-label="language">
     <button data-lang="zh" class="on">中文</button>
     <button data-lang="en">EN</button>
   </div>
 </div>
-
-<nav class="index" aria-label="section index">
-  <button data-target="f-game" data-zh="游戏策划" data-en="Games">游戏策划</button>
-  <button data-target="f-proj" data-zh="项目策划" data-en="Projects">项目策划</button>
-  <button data-target="f-ops" data-zh="媒介运营" data-en="Media">媒介运营</button>
-  <button data-target="f-copy" data-zh="广告文案" data-en="Copy">广告文案</button>
-</nav>
 
 <!-- 首屏 -->
 <section class="cover" id="cover">
@@ -239,62 +274,38 @@
   </div>
 </section>
 
-<!-- 作品：四个文件夹 -->
 <section class="sec" id="folders" style="padding-top:0;">
   <div class="wrap">
     <span class="label" data-zh="案例" data-en="Cases">案例</span>
     <h2 data-zh="作品集" data-en="Portfolio">作品集</h2>
-    <p style="margin-bottom:28px;" data-zh="点击展开以查看详细内容。" data-en="Click to expand for details.">点击展开以查看详细内容。</p>
-    <div class="folder-list">
-
-    <div class="folder open" id="f-proj">
-      <button class="ftab" data-zh="项目策划" data-en="Project planning"><span>项目策划</span><span class="sign"></span></button>
-      <div class="fbody">
-        <div class="item wide"><h4 data-zh="访谈策划" data-en="Interview planning">访谈策划</h4><p data-zh="为访谈设计问题框架与大纲，其中 3 份已用于实际访谈。以下是其中一个访谈案例。" data-en="Designed question frameworks and outlines for interviews, three of which were used in real interviews. One interview case is shown below.">为访谈设计问题框架与大纲，其中 3 份已用于实际访谈。以下是其中一个访谈案例。</p><div class="outline">
-<h5>开场</h5>
-<p>嘿，我是小船，欢迎来到我的频道。</p>
-<p>今天我们邀请到一位特别的嘉宾。他们的人工智能营销课程参与人数非常多，多到创下了吉尼斯世界纪录。让我们掌声欢迎 Reeve（和 Jackson）！</p>
-<p>Reeve 是来自马来西亚的数字营销创业家。他教普通人用 AI 掌握一项技能，从而独立接单赚美元。</p>
-<h5>访谈问题</h5>
-<p>问题路径：怎么开始 → 怎么一次次转向 → 为什么最后选择这种生意与生活</p>
-<h6>经历背景</h6>
-<ol>
-<li>可以跟大家分享一下，你们最开始为什么想去创业？
-<ul>
-<li>我了解到 Reeve 15 岁就开始在亚马逊上卖手表。当时小小年纪的你，是怎么想到要这样赚钱的？第一张订单是怎么来的？</li>
-<li>早年你在创业路上受到的最大一次打击，或者印象最深刻的一次失败是什么？
-<ul><li>这次失败有没有影响你后来做生意的方式？</li></ul></li>
-</ul></li>
-</ol>
-<h6>创业经历：数次转向</h6>
-<ol start="2">
-<li>我其实很好奇你和哥哥 Jackson 平时的合作模式。我一直是自己独自创业，即使后来有了团队，拿主意还是完全由我一个人来拿。你和 Jackson 创办 Funnel Duo Media 去服务本地企业时，是怎么分工的？你们共事时有没有出现过分歧？比如对客户、市场或产品方向的判断，有没有出现过完全不一样的情况？如果意见相左，那到底听谁的？</li>
-<li>我知道 2018 年时，你们公司服务的主要还是马来西亚本地的中小企业。到了 2019 年，你们就转向了美国市场，开始赚美元。当时遇到了什么事情，让你们意识到应该换市场赚美元，而不是继续深耕优化服务？</li>
-<li>在我看来，你们似乎一直在换赛道，从电商、软件、数字营销，再走到现在的 AI 教育。这些大的转向背后有什么契机和原因呢？
-<ul>
-<li>不断换赛道，对你们来说最大的成本是什么？</li>
-<li>在你现在选择的这条赛道上，普通人想赚到钱的关键，是使用 AI 技能的熟练程度，还是存在某种不可替代的个人能力？如果有，你觉得是什么？</li>
-</ul></li>
-</ol>
-<h6>关于自由</h6>
-<ol start="5">
-<li>Reeve 的个人网站写到，2023 年你想追求自由，不想被大公司困住，于是和 Jackson 从马来西亚一家当时已经做得很成功的 B2B 公司退出。但你们现在创办的公司规模也不小，这样看你的选择似乎有矛盾。你现在对自由的理解还和之前一样吗？你理解的自由是什么？
-<ul><li>公司变大后，你们各自的生活有没有发生什么大的改变？</li></ul></li>
-<li>假如现在能让你回到 15 岁，见到刚卖出第一支手表的自己。如果只能让他早一点明白一件事，你最希望他懂得什么？</li>
-</ol>
-<h5>结尾</h5>
-<p>再次感谢 Reeve（和 Jackson）今天来到我的频道，分享你们在创业中的真实经验！我是小船。如果想了解更多关于网络创业的知识，欢迎订阅我的频道！</p>
-</div>
-<div class="foot" style="display:none" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
-        <div class="item wide"><h4 data-zh="商业项目策划" data-en="Business project planning">商业项目策划</h4><p data-zh="统筹闻香识云大校园文创香水项目，从用户问卷、产品设计到校园店销售全程参与。以下是项目计划书的部分内页。" data-en="Led the Wenxiang Shiyunda campus perfume project, taking part throughout from user surveys and product design to campus shop sales. Selected pages from the project proposal are shown below.">统筹闻香识云大校园文创香水项目，从用户问卷、产品设计到校园店销售全程参与。以下是项目计划书的部分内页。</p><div class="shots"><img src="img/wenxiang-cover.jpg" alt="闻香识云大封面"><img src="img/wenxiang-01.jpg" alt="目录页一"><img src="img/wenxiang-02.jpg" alt="目录页二"><img src="img/wenxiang-03.jpg" alt="第一章 项目简介"></div><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
-      </div>
+    <p style="margin-bottom:28px;" data-zh="点击分类，进入对应的作品。" data-en="Choose a category to view its works.">点击分类，进入对应的作品。</p>
+    <div class="catbox">
+      <button class="catseg" data-go-view="c-game" data-zh="游戏策划" data-en="Game planning">游戏策划</button>
+      <button class="catseg" data-go-view="c-proj" data-zh="项目策划" data-en="Project planning">项目策划</button>
+      <button class="catseg" data-go="o-rednote" data-zh="媒介运营" data-en="Media operations">媒介运营</button>
+      <button class="catseg" data-go="b-mag" data-zh="品牌软广" data-en="Brand advertorials">品牌软广</button>
     </div>
+  </div>
+</section>
 
-    <div class="folder" id="f-game">
-      <button class="ftab" data-zh="游戏策划" data-en="Game planning"><span>游戏策划</span><span class="sign"></span></button>
-      <div class="fbody">
-        <div class="item wide"><h4 data-zh="分拣赚钱小游戏" data-en="Sort-and-Earn Mini-game">分拣赚钱小游戏</h4><p data-zh="该游戏为本人策划设计的《地铁人生》（下附完整策划案）中被捕入狱后会触发的小游戏，点击即可试玩。" data-en="A mini-game I designed for my planning project Subway Life (full design document below), triggered after the player is arrested and jailed. Click to play.">该游戏为本人策划设计的《地铁人生》（下附完整策划案）中被捕入狱后会触发的小游戏，点击即可试玩。</p><div class="outline"><img src="img/sort-game.png" alt="分拣赚钱小游戏截图"></div><div class="outline"><a class="play-btn" href="https://joycezhang1922-dev.github.io/jailsort2026/" target="_blank" rel="noopener"><span class="zh-only">点击试玩</span><span class="en-only">Play now</span></a></div><div class="foot" data-zh="试玩链接待补充" data-en="Play link to come">试玩链接待补充</div></div>
-        <div class="item wide" id="gameplan"><h4>《地铁人生》策划案（精简版）</h4><p>通勤模拟 + 社交 + 经济策略 + 轻量叙事</p>
+<article class="view work" id="c-game">
+  <div class="wrap">
+    <button class="back" data-go-view="home" data-zh="← 返回首页" data-en="← Back to home">← 返回首页</button>
+    <span class="label" data-zh="作品集" data-en="Portfolio">作品集</span>
+    <h2 data-zh="游戏策划" data-en="Game planning">游戏策划</h2>
+    <div class="optlist">
+      <button class="optbtn" data-go="g-gameplan" data-zh="《地铁人生》策划案" data-en="Subway Life: Design Document">《地铁人生》策划案</button>
+      <button class="optbtn" data-go="g-ads" data-zh="游戏广告营销策划" data-en="Game Advertising & Marketing Plan">游戏广告营销策划</button>
+    </div>
+  </div>
+</article>
+
+<article class="view work" id="w-g-gameplan">
+  <div class="wrap">
+    <button class="back" data-go-view="c-game" data-zh="← 返回游戏策划" data-en="← Back to Game planning">← 返回游戏策划</button>
+    <span class="label" data-zh="游戏策划" data-en="Game planning">游戏策划</span>
+    <h2 data-zh="《地铁人生》策划案" data-en="Subway Life: Design Document">《地铁人生》策划案</h2>
+    <div class="work-body"><p>通勤模拟 + 社交 + 经济策略 + 轻量叙事</p>
 <div class="outline">
 <h5>概述</h5>
 <ul><li>一句话：玩家是每天通勤的上班族，在一段地铁线路中与陌生人相遇、互助、学习或犯错。到站出站即结束一局，结算为一段“人生切片”。</li><li>类型：通勤模拟 + 社交 + 经济策略 + 轻量叙事</li><li>单局时长：约 30 分钟（一段线路）</li><li>引擎：Unity</li><li>画风：写实场景与真实交互为主；像素风小游戏作为世界内的设备存在</li></ul>
@@ -342,57 +353,467 @@
 <h5>技术与里程碑</h5>
 <ul><li>原型一（已完成）：意大利铁路网页版，验证晚点、早到与换乘。</li><li>原型二（进行中）：入狱分拣小游戏，用 Unity 实现，按 MASTER_BRIEF.md 执行。</li><li>主游戏原型：一节车厢、三名乘客、一条线路，接入经济与到站结算。</li><li>经济与偷窃：物资、票、罚金、扒手、警觉度。</li><li>结算与局外成长：人生切片、结局、车站、职业、知识卡。</li><li>打磨：写实美术、音效、平衡。</li></ul>
 </div></div>
-      </div>
-    </div>
+<h3 class="subhead" data-zh="分拣赚钱小游戏" data-en="Sort-and-Earn Mini-game">分拣赚钱小游戏</h3>
+<div class="work-body"><p data-zh="该游戏为本人策划设计的《地铁人生》中被捕入狱后会触发的小游戏，点击即可试玩。" data-en="A mini-game I designed for my planning project Subway Life (full design document below), triggered after the player is arrested and jailed. Click to play.">该游戏为本人策划设计的《地铁人生》中被捕入狱后会触发的小游戏，点击即可试玩。</p><div class="outline"><img src="img/sort-game.png" alt="分拣赚钱小游戏截图"></div><div class="outline"><a class="play-btn" href="https://joycezhang1922-dev.github.io/jailsort2026/" target="_blank" rel="noopener"><span class="zh-only">点击试玩</span><span class="en-only">Play now</span></a></div></div>
+  </div>
+</article>
 
-    <div class="folder" id="f-copy">
-      <button class="ftab" data-zh="广告文案" data-en="Ad copy"><span>广告文案</span><span class="sign"></span></button>
-      <div class="fbody">
-        <div class="item"><h4 data-zh="广告文案" data-en="Ad copy">广告文案</h4><p data-zh="撰写 4 条广告稿，负责文案、图片及视频素材与 CTA 设计；直播投放首场带来 632 条注册。" data-en="Wrote four ad scripts, covering copy, image and video materials and CTA design; the first live-stream campaign brought 632 sign-ups.">撰写 4 条广告稿，负责文案、图片及视频素材与 CTA 设计；直播投放首场带来 632 条注册。</p><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
-        <div class="item"><h4 data-zh="自媒体短视频脚本" data-en="Short-video scripts">自媒体短视频脚本</h4><p data-zh="30 篇科普短视频脚本，全部拍摄发布，带来 40 余位家长主动询价。" data-en="30 science-explainer short-video scripts, all filmed and published; drew 40+ parents asking about enrolment.">30 篇科普短视频脚本，全部拍摄发布，带来 40 余位家长主动询价。</p><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
-        <div class="item"><h4 data-zh="杂志文稿" data-en="Magazine features">杂志文稿</h4><p data-zh="围绕社区文化与城市生活的采访稿，整理为出版稿件。" data-en="Interview features on community culture and city life, organised for publication.">围绕社区文化与城市生活的采访稿，整理为出版稿件。</p><div class="foot" data-zh="示例文件待补充" data-en="Sample files to come">示例文件待补充</div></div>
-        <div class="item wide doc-body"><h4>一、口播广告案例</h4>
-<div class="outline">
-<ul><li>参考：室内场景（电脑做道具） <a href="https://www.facebook.com/share/r/19fjNAFH9s/?mibextid=wwXIfr" target="_blank" rel="noopener">参考链接</a></li><li>素材：随机选择素材 <a href="https://drive.google.com/file/d/1jjQ7BAxZRzwLF9UByBoFMDCCNBAwBG5L/view?usp=share_link" target="_blank" rel="noopener">素材链接</a></li><li>剪辑注意：需要配乐</li></ul>
-<p>（笔记本电脑屏幕对着观众，按下按键开始滚动）</p>
-<p>滚动选项包括：</p>
-<ul><li>接案服务</li><li>做课卖课</li><li>做电商</li><li>搞代购</li><li>做短视频涨粉变现</li><li>经营自媒体接业配</li></ul>
-<p>[转盘停住；笔指向屏幕]</p>
-<p><mark class="hl">今天抽到的是：做课卖课。</mark></p>
-<p><mark class="hl">给我 5 分钟，我先来研究一下这个怎么做。</mark></p>
-<p>[拿起《做课天书》，先不用展示这本书的封面，开始疖狂翻页，假装看记笔记研究]</p>
-<p>[切到自己拿着手机的口播画面]</p>
-<p><mark class="hl">OK，现在我已经完全搞懂了！做课不是把知识录成视频就好，还要把你的经验整理成一套别人听得懂、跟着做得到的方法。</mark></p>
-<p>[拿起《做课天书》封面对着镜头]</p>
-<p><mark class="hl">想要做课卖课，第一步，打开这本做课天书。</mark></p>
-<p>[翻到“做课 6 大 SOP”相关页面]</p>
-<p><mark class="hl">第二步，跟着做课 6 大 SOP，从课程定位、内容规划，到测试需求和设计定价，一步步把你的专业和经验，整理成一门线上课程。</mark></p>
-<p>[手指书上相关内容；翻到工具或范例页]</p>
-<p><mark class="hl">书里也整理了具体步骤和实用工具，让你知道每一步可以怎么开始，不用对着空白页，不知道从哪里下手。</mark></p>
-<p>[回到人像；拿着《做课天书》用自拍角度对着镜头]</p>
-<p><mark class="hl">只要跟着我的做课 6 大 SOP，复制我的做课逻辑，你也能把自己的专业和经验，一步步整理成线上课程。</mark></p>
-<p><mark class="hl">CTA：那你接下来该怎么开始呢？</mark></p>
-<p><mark class="hl">第一步，这本 60 多页的实战天书拿回去，从头看到尾，里面我把如何从 0 做知识付费、在网络上不花一分钱获客到成交统统讲得明明白白。</mark></p>
-<p><mark class="hl">接下来再送你一堂公开课，告诉你如何搭建自动化的线上生意。</mark></p>
-<p><mark class="hl">看完了这些，如果你决定好要行动，我再给你这 7 大做课工具包，你照搬我的工具和模板，马上能落地。</mark></p>
-<p><mark class="hl">所有教学和福利就在下面的链接，在我后悔之前，赶紧领走吧！</mark></p>
-</div>
-</div>
-<div class="item wide doc-body"><h4>二、杂志品牌软广</h4>
-<div class="outline gallery">
-<img src="img/mag-01.jpg" alt="杂志软广第1页">
-<img src="img/mag-02.jpg" alt="杂志软广第2页">
-<img src="img/mag-03.jpg" alt="杂志软广第3页">
-<img src="img/mag-04.jpg" alt="杂志软广第4页">
-<img src="img/mag-05.jpg" alt="杂志软广第5页">
+<article class="view work" id="w-g-ads">
+  <div class="wrap">
+    <button class="back" data-go-view="c-game" data-zh="← 返回游戏策划" data-en="← Back to Game planning">← 返回游戏策划</button>
+    <span class="label" data-zh="游戏策划" data-en="Game planning">游戏策划</span>
+    <h2 data-zh="游戏广告营销策划" data-en="Game Advertising & Marketing Plan">游戏广告营销策划</h2>
+    <h3 class="subhead" data-zh="方块奇兵 · 广告视频" data-en="Block Heroes · Ad Video">方块奇兵 · 广告视频</h3>
+<div class="video-wrap"><video controls playsinline preload="metadata" poster="img/ads-poster.jpg" src="video/fangkuai.mp4" style="display:block;width:360px;max-width:100%;aspect-ratio:9 / 16;height:auto;object-fit:contain;margin:0 auto 18px;border-radius:6px;background:#000;"></video></div>
+<h3 class="subhead" data-zh="广告脚本" data-en="Ad Script">广告脚本</h3>
+<div class="work-body"><div class="outline doc-body-text">
+<p style=""><strong><span style="color:#1F4E79">方块奇兵 | 抖音小游戏广告营销策划</span></strong></p>
+<p style=""><strong><span style="color:#595959">主题：回血，还是攻击+25%？</span></strong></p>
+<p style=""><strong><span style="color:#595959">类型：</span></strong><span style="color:#595959">互动决策型广告。时长30.4秒，9:16竖屏，720×1280，30帧/秒。</span></p>
+<h4 style=""><strong><span style="color:#1F4E79">创意与观看动机</span></strong></h4>
+<p style="">受损箭塔面临一次取舍：恢复生命，还是强化攻击？开头让观众先判断，再展示玩家的实际选择、后续准备和夜间防守，最后以真实天亮胜利交付结果。</p>
+<p style="">核心卖点：白天投币触发事件与选择，夜晚抵御怪潮。观众的注意力由“我会选哪个”转向“这个选择能否撑过今晚”。</p>
+<h4 style=""><strong><span style="color:#1F4E79">完整旁白</span></strong></h4>
+<p style="">塔都残了！先回血，还是攻击加百分之二十五？ 赌一把！我选加攻击！</p>
+<p style="">技能升好，直接开战！</p>
+<p style="">哎哎哎！怎么这么多！ 暴风雪！给我顶住！ 家要没了！再撑一下！</p>
+<p style="">天亮！守住了！ 你会选回血，还是加攻击？抖音搜索！方块奇兵！</p>
+<h4 style=""><strong><span style="color:#1F4E79">声音节奏</span></strong></h4>
+<p style="">普通话男声，语速约1.35倍并保持音高。配激昂电子战斗音乐。以约150 BPM的明显鼓点段组织转场，选择段使用风声、三拍倒数和确认重击；范围技能释放配冰风与重音，结尾保留节奏并用短和弦收束。旁白出现时适度压低配乐。</p>
+<h4 style=""><strong><span style="color:#1F4E79">分镜与素材时间轴</span></strong></h4>
+<p style=""><span style="color:#595959">下列时间为成片位置；源素材时间为上传实玩视频的位置。选择段加入大号对决卡、弹跳字幕和三拍倒数，夜战按原时间顺序压缩。</span></p>
+<div class="doc-table-wrap"><table class="doc-table ads-tbl"><tr><td><p style=""><strong><span style="color:#FFFFFF">成片时间</span></strong></p></td><td><p style=""><strong><span style="color:#FFFFFF">画面与源素材</span></strong></p></td><td><p style=""><strong><span style="color:#FFFFFF">旁白与音效</span></strong></p></td></tr><tr><td><p style=""><strong>00–04.8</strong></p></td><td><p style="">受损箭塔与二选一同屏；放大回血50%／攻击+25%对决卡，弹跳字幕与三拍倒数。</p><p style="">源素材：02:51定格</p></td><td><p style="">塔都残了！先回血，还是攻击加百分之二十五？</p><p style="">音效：激昂电子配乐起拍；选项切换风声、三拍倒数与确认重击。</p></td></tr><tr><td><p style=""><strong>04.8–07.2</strong></p></td><td><p style="">真实选择强化武力，最终攻击升至150%；叠加全体攻击+25%弹出强调。</p><p style="">源素材：02:52.8–02:55.4</p></td><td><p style="">赌一把！我选加攻击！</p><p style="">音效：卡拍重击；+25%大字弹出同步提示音。</p></td></tr><tr><td><p style=""><strong>07.2–09.6</strong></p></td><td><p style="">转入后续准备，突出风雪连发Ⅰ技能选项与角色升级。</p><p style="">源素材：03:08.6–03:11.2</p></td><td><p style="">技能升好，直接开战！</p><p style="">音效：升级重音与开战转场风声。</p></td></tr><tr><td><p style=""><strong>09.6–13.6</strong></p></td><td><p style="">夜战开始，大量敌人涌入；保持同一晚战斗的时间顺序。</p><p style="">源素材：03:14–03:22.4，2.1倍速</p></td><td><p style="">哎哎哎！怎么这么多！</p><p style="">音效：强拍切入怪潮，电子鼓点推动节奏。</p></td></tr><tr><td><p style=""><strong>13.6–18.4</strong></p></td><td><p style="">真实范围技能与防守过程，保留技能按钮局部；敌人仍在逼近。</p><p style="">源素材：03:22.4–03:30.2，1.625倍速</p></td><td><p style="">暴风雪！给我顶住！</p><p style="">音效：冰风扫过与技能重音对齐范围特效。</p></td></tr><tr><td><p style=""><strong>18.4–23.2</strong></p></td><td><p style="">建筑受损、主建筑被围；明确标注战斗加速。</p><p style="">源素材：03:30.2–03:44.6，3倍速</p></td><td><p style="">家要没了！再撑一下！</p><p style="">音效：鼓点持续，受损建筑处加重音。</p></td></tr><tr><td><p style=""><strong>23.2–26.4</strong></p></td><td><p style="">连续接到天亮、建筑残余血量及真实胜利和战利品界面。</p><p style="">源素材：03:44.6–03:48.6，1.25倍速</p></td><td><p style="">天亮！守住了！</p><p style="">音效：胜利短和弦；保留配乐节奏衔接结尾。</p></td></tr><tr><td><p style=""><strong>26.4–30.4</strong></p></td><td><p style="">结尾卡：方块奇兵、回血还是加攻击、抖音搜索提示。</p><p style="">源素材：实玩静帧与原生选择按钮</p></td><td><p style="">你会选回血，还是加攻击？抖音搜索！方块奇兵！</p><p style="">音效：结尾卡随拍轻脉冲，提示音和重拍收尾。</p></td></tr></table></div>
+<h4 style=""><strong><span style="color:#1F4E79">说明</span></strong></h4>
+<p style="">最终战果包含额外事件、技能与持续防守的共同作用。结尾为守过当晚；画面不宣称单一选项必胜或整局通关。</p>
 </div></div>
-      </div>
-    </div>
 
-    <div class="folder" id="f-ops">
-      <button class="ftab" data-zh="媒介运营" data-en="Media operations"><span>媒介运营</span><span class="sign"></span></button>
-      <div class="fbody">
-        <div class="item wide"><h4 data-zh="小红书平台—Joyce的审美笔记" data-en="Rednote – Joyce's Aesthetic Notes">小红书平台—Joyce的审美笔记</h4><p data-zh="从零运营个人账号，首月未投流获得 630 余名粉丝。" data-en="Built a personal account from zero; 630+ followers in the first month with no paid promotion.">从零运营个人账号，首月未投流获得 630 余名粉丝。</p>
+  </div>
+</article>
+
+<article class="view work" id="c-proj">
+  <div class="wrap">
+    <button class="back" data-go-view="home" data-zh="← 返回首页" data-en="← Back to home">← 返回首页</button>
+    <span class="label" data-zh="作品集" data-en="Portfolio">作品集</span>
+    <h2 data-zh="项目策划" data-en="Project planning">项目策划</h2>
+    <div class="optlist">
+      <button class="optbtn" data-go="p-interview" data-zh="访谈策划" data-en="Interview Planning">访谈策划</button>
+      <button class="optbtn" data-go="p-business" data-zh="商业项目策划" data-en="Business Project Planning">商业项目策划</button>
+      <button class="optbtn" data-go="p-kol" data-zh="达人种草策划" data-en="KOL Seeding Campaign Plan">达人种草策划</button>
+      <button class="optbtn" data-go="p-consult" data-zh="商业咨询服务营销策划" data-en="Business Consulting Marketing Plan">商业咨询服务营销策划</button>
+    </div>
+  </div>
+</article>
+
+<article class="view work" id="w-p-interview">
+  <div class="wrap">
+    <button class="back" data-go-view="c-proj" data-zh="← 返回项目策划" data-en="← Back to Project planning">← 返回项目策划</button>
+    <span class="label" data-zh="项目策划" data-en="Project planning">项目策划</span>
+    <h2 data-zh="访谈策划" data-en="Interview Planning">访谈策划</h2>
+    <div class="work-body"><p data-zh="为访谈设计问题框架与大纲，其中 3 份已用于实际访谈。以下是其中一个访谈案例。" data-en="Designed question frameworks and outlines for interviews, three of which were used in real interviews. One interview case is shown below.">为访谈设计问题框架与大纲，其中 3 份已用于实际访谈。以下是其中一个访谈案例。</p><div class="outline">
+<h5>开场</h5>
+<p>嘿，我是小船，欢迎来到我的频道。</p>
+<p>今天我们邀请到一位特别的嘉宾。他们的人工智能营销课程参与人数非常多，多到创下了吉尼斯世界纪录。让我们掌声欢迎 Reeve（和 Jackson）！</p>
+<p>Reeve 是来自马来西亚的数字营销创业家。他教普通人用 AI 掌握一项技能，从而独立接单赚美元。</p>
+<h5>访谈问题</h5>
+<p>问题路径：怎么开始 → 怎么一次次转向 → 为什么最后选择这种生意与生活</p>
+<h6>经历背景</h6>
+<ol>
+<li>可以跟大家分享一下，你们最开始为什么想去创业？
+<ul>
+<li>我了解到 Reeve 15 岁就开始在亚马逊上卖手表。当时小小年纪的你，是怎么想到要这样赚钱的？第一张订单是怎么来的？</li>
+<li>早年你在创业路上受到的最大一次打击，或者印象最深刻的一次失败是什么？
+<ul><li>这次失败有没有影响你后来做生意的方式？</li></ul></li>
+</ul></li>
+</ol>
+<h6>创业经历：数次转向</h6>
+<ol start="2">
+<li>我其实很好奇你和哥哥 Jackson 平时的合作模式。我一直是自己独自创业，即使后来有了团队，拿主意还是完全由我一个人来拿。你和 Jackson 创办 Funnel Duo Media 去服务本地企业时，是怎么分工的？你们共事时有没有出现过分歧？比如对客户、市场或产品方向的判断，有没有出现过完全不一样的情况？如果意见相左，那到底听谁的？</li>
+<li>我知道 2018 年时，你们公司服务的主要还是马来西亚本地的中小企业。到了 2019 年，你们就转向了美国市场，开始赚美元。当时遇到了什么事情，让你们意识到应该换市场赚美元，而不是继续深耕优化服务？</li>
+<li>在我看来，你们似乎一直在换赛道，从电商、软件、数字营销，再走到现在的 AI 教育。这些大的转向背后有什么契机和原因呢？
+<ul>
+<li>不断换赛道，对你们来说最大的成本是什么？</li>
+<li>在你现在选择的这条赛道上，普通人想赚到钱的关键，是使用 AI 技能的熟练程度，还是存在某种不可替代的个人能力？如果有，你觉得是什么？</li>
+</ul></li>
+</ol>
+<h6>关于自由</h6>
+<ol start="5">
+<li>Reeve 的个人网站写到，2023 年你想追求自由，不想被大公司困住，于是和 Jackson 从马来西亚一家当时已经做得很成功的 B2B 公司退出。但你们现在创办的公司规模也不小，这样看你的选择似乎有矛盾。你现在对自由的理解还和之前一样吗？你理解的自由是什么？
+<ul><li>公司变大后，你们各自的生活有没有发生什么大的改变？</li></ul></li>
+<li>假如现在能让你回到 15 岁，见到刚卖出第一支手表的自己。如果只能让他早一点明白一件事，你最希望他懂得什么？</li>
+</ol>
+<h5>结尾</h5>
+<p>再次感谢 Reeve（和 Jackson）今天来到我的频道，分享你们在创业中的真实经验！我是小船。如果想了解更多关于网络创业的知识，欢迎订阅我的频道！</p>
+</div>
+</div>
+  </div>
+</article>
+
+<article class="view work" id="w-p-business">
+  <div class="wrap">
+    <button class="back" data-go-view="c-proj" data-zh="← 返回项目策划" data-en="← Back to Project planning">← 返回项目策划</button>
+    <span class="label" data-zh="项目策划" data-en="Project planning">项目策划</span>
+    <h2 data-zh="商业项目策划" data-en="Business Project Planning">商业项目策划</h2>
+    <div class="work-body"><p data-zh="统筹闻香识云大校园文创香水项目，从用户问卷、产品设计到校园店销售全程参与。以下是项目计划书的部分内页。" data-en="Led the Wenxiang Shiyunda campus perfume project, taking part throughout from user surveys and product design to campus shop sales. Selected pages from the project proposal are shown below.">统筹闻香识云大校园文创香水项目，从用户问卷、产品设计到校园店销售全程参与。以下是项目计划书的部分内页。</p><div class="shots"><img src="img/wenxiang-cover.jpg" alt="闻香识云大封面"><img src="img/wenxiang-01.jpg" alt="目录页一"><img src="img/wenxiang-02.jpg" alt="目录页二"><img src="img/wenxiang-03.jpg" alt="第一章 项目简介"></div></div>
+<div class="work-body"><div class="outline doc-body-text">
+<div class="slide-block" data-slide="12"><h5><strong>成果展示</strong></h5></div>
+<div class="slide-block" data-slide="13"><h5>设计图展示</h5>
+<p>香水瓶的设计灵感来源于云南大学的银杏叶，采用了结构重组的方法将香水瓶与银杏叶结合在一起，圆形瓶盖上方印上云大logo，以及小吊牌以云大银杏叶为设计。瓶身弧度像是女生的肩颈一样优雅，整套香水瓶的材质以浅色透明的玻璃为主为主。</p>
+<div class="slide-imgs"><img src="img/ppt-01.jpg" alt=""></div></div>
+<div class="slide-block" data-slide="14"><div class="slide-imgs wall wall-3sq"><img src="img/ppt-02.png" alt=""><img src="img/ppt-03.png" alt=""><img src="img/ppt-04.png" alt=""></div></div>
+<div class="slide-block" data-slide="15"><div class="slide-imgs wall wall-sq4"><img src="img/ppt-05.jpg" alt=""><img src="img/ppt-06a.jpg" alt=""><img src="img/ppt-06b.jpg" alt=""><img src="img/ppt-07.jpg" alt=""></div></div>
+<div class="slide-block" data-slide="16"><h5><strong>“匿名杏”香水瓶设计荣获全国高校数字艺术设计大赛</strong></h5>
+<p><strong>省级二等奖</strong></p>
+<p><strong>国家级三等奖</strong></p>
+<p><strong>全国高校数字艺术设计大赛为艺术设计领域的高水平知名赛事，是大学生积极参与、具有广泛影响力的专业赛事之一，为大学生参与设计创新活动的重要平台，得到“学习强国”学习平台、中国教育报等权威媒体的宣传报道及联合国机构的称赞。</strong></p>
+<div class="slide-imgs wall wall-2sq"><img src="img/ppt-08.png" alt=""><img src="img/ppt-09.jpg" alt=""></div></div>
+<div class="slide-block" data-slide="17"><h5>公众号运营</h5>
+<p>截至目前，共发布十篇推文。最新推文单篇最高浏览量超六百、点赞量破二百，反响热烈。成为非云南大学官方校园文创公众号外，云大学子最关注的校内香水文创公众号。</p>
+<div class="slide-imgs"><img src="img/ppt-10.jpg" alt="" class="wide"></div></div>
+<div class="slide-block" data-slide="18"><div class="slide-imgs wall wall-2r"><img src="img/ppt-11.png" alt=""><img src="img/ppt-12.png" alt=""></div>
+<div class="slide-imgs row568"><img src="img/ppt-13.png" alt="" class="wide"></div></div>
+<div class="slide-block" data-slide="19"><div class="slide-imgs wall wall-phone"><img src="img/ppt-14.jpg" alt=""><img src="img/ppt-15.jpg" alt=""><img src="img/ppt-16.png" alt=""></div></div>
+</div></div>
+
+  </div>
+</article>
+
+<article class="view work" id="w-p-kol">
+  <div class="wrap">
+    <button class="back" data-go-view="c-proj" data-zh="← 返回项目策划" data-en="← Back to Project planning">← 返回项目策划</button>
+    <span class="label" data-zh="项目策划" data-en="Project planning">项目策划</span>
+    <h2 data-zh="达人种草策划" data-en="KOL Seeding Campaign Plan">达人种草策划</h2>
+    <h3 class="subhead" data-zh="法国生发小白管-知乎回答种草策划" data-en="Hair-growth brand KOL seeding plan (Zhihu)">法国生发小白管-知乎回答种草策划</h3>
+<div class="work-body"><div class="outline doc-body-text">
+<h5 style="">一、项目概览</h5>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>项目</strong></p></td><td><p style=""><strong>内容</strong></p></td></tr><tr><td><p style="">发布形式</p></td><td><p style="">知乎回答 1 篇（已发布）</p></td></tr><tr><td><p style="">目标问题</p></td><td><p style=""><strong>如何防止脱发问题并且生发？</strong></p></td></tr><tr><td><p style="">合作产品</p></td><td><p style="">法国生发小白管（米诺地尔喷雾剂，2% 浓度，女性适用）</p></td></tr><tr><td><p style="">规格与价格</p></td><td><p style="">以品牌提供的产品资料为准</p></td></tr><tr><td><p style="">检测报告</p></td><td><p style="">品牌未提供。brief 中的生发率数据无检测报告支持，文中不写数值型功效、认证或检测结论</p></td></tr><tr><td><p style="">达人人设</p></td><td><p style=""><strong>脂溢性头皮、油头，与脱发战斗三年的女性，重视使用肤感与成分安全</strong></p></td></tr></table></div>
+<h5 style="">二、内容目标</h5>
+<p style="margin-left:0em;">通过三年的真实使用经历，建立读者对米诺地尔产品选择的信任</p>
+<p style="margin-left:0em;"><strong>说明女性选择 2% 浓度的依据，帮助读者理解浓度与适用人群的对应关系</strong></p>
+<p style="margin-left:0em;">借助知乎问题的搜索属性，形成长期可被检索到的回答</p>
+<h5 style="">三、内容脚本</h5>
+<h6 style="">1、内容框架</h6>
+<p style="margin-left:0em;">1、开头：脱发困扰与三年的个人经历（1 段）</p>
+<p style="margin-left:0em;">2、有效途径：对比植发与米诺地尔的原理与局限（2 段）</p>
+<p style="margin-left:0em;">3、产品选择：常见米诺地尔产品的对比，以及女性选择 2% 浓度的依据（2 段）</p>
+<p style="margin-left:0em;">4、使用体验：肤感、喷头设计、使用频次与效果变化（2 段）</p>
+<p style="margin-left:0em;">5、总结推荐：结论与适用人群（1 段）</p>
+<h6 style="">2、广告脚本</h6>
+<p style="">【已定稿并发布<a href="https://www.zhihu.com/question/26548758/answer/2947560453" target="_blank" rel="noopener">https://www.zhihu.com/question/26548758/answer/2947560453</a>】</p>
+<p style=""><strong>问题：</strong><strong>如何防止脱发问题并且生发？</strong></p>
+<p style="text-align:center;"><strong>拒绝头秃！速度收下这份生发指南</strong></p>
+<p style="text-align:center;"><img src="img/kol1-01.png" alt=""></p>
+<p style="">天生发量少，脂溢性皮炎，发际线后移，脱发问题严重……如果你跟我有相似情况，答应我，一定要看完！！</p>
+<p style="">作为坚持不懈与脱发战斗了三年的女人，我也算经验丰富。弯路没少走，智商税也交了不少，但最后还是熬出头了，熬出一个发量王者的头！以下都是一些实打实的个人经验分享：</p>
+<p style=""><strong>首先，【有效】生发的途径有哪些？</strong></p>
+<p style="">植发。植发手术的原理类似“拆东墙补西墙”，从头发密集的部分取毛囊移植到稀疏处，让毛囊在秃的地方好好生长。优点明显，但缺点也很突出。做了功课后我发现，不同医院的植发水平参差不齐，费用也参差不齐，恢复期普遍需要一年以上……这些问题多少有点劝退。而且，植发后的头发也会脱，并不是一劳永逸。</p>
+<p style=""><strong>米诺地尔（Minoxidil）。它是目前唯一一种FDA批准上市的、用于治疗脱发的非处方药。</strong>米诺地尔作为钾离子通道开放剂，会导致钙离子通道开放减少，抑制钙离子向细胞内的移动。而细胞内钙离子浓度的降低将减少表皮生长因子对毛发生长的抑制作用。通俗地说，米诺地尔好比一个筛子，把钙离子筛在了细胞门外，预防了钙离子对毛发生长的抑制。此外，米诺地尔还具有加快毛发生长周期、扩张毛囊血管、刺激毛囊细胞增殖等功效。</p>
+<p style="text-align:center;"><img src="img/kol1-02.png" alt=""></p>
+<p style="text-align:center;">米诺地尔分子式</p>
+<p style="">前后几年时间里，我断断续续使用了几款米诺地尔产品：</p>
+<p style="">1.蔓迪（5%浓度，敏感皮肤慎用）</p>
+<p style="">我是脂溢性头皮，蔓迪的效果确实好，我用了几个月之后长出了小碎发，但是它的丙二醇和乙醇会对我的头皮和痘痘产生刺激，肤感对于油头来说也不够清爽，涂上蔓迪后周围的头发丝儿都很容易变油。</p>
+<p style="">对于脂溢性头皮和油头来说，头发变油本身就会加速脱发，因此用了几个月之后，我还是停用了，开始寻找其他的替代。</p>
+<p style="">2.培健（5%浓度，敏感皮肤可用）</p>
+<p style="">同蔓迪一样，也是只有5%的浓度可选。但在肤感上，培健比蔓迪好很多，而且不含丙二醇和乙醇。我买的那款是生发泡沫，使用的时候直接按压泵头喷在头上。</p>
+<p style="">培健生发泡沫在平时需要放冰箱冷藏保存，用的时候再拿出来。这点对于住宿的学生党或者有出差需求的人来说还是不太方便。我买培健的时候刚好是假期，一直待在家里，但假期结束我也就没法继续用了，从使用效果来说还是不太明显。</p>
+<p style="">3.法国生发小白管（2%或5%浓度，敏感皮肤可用）</p>
+<p style="">这是我唯一持续用了很久的一款，到现在还在坚持使用。从成分表看，它的丙二醇含量非常低，因此过敏的风险较低。</p>
+<p style="text-align:center;"><img src="img/kol1-03.jpg" alt=""></p>
+<p style="">《中国人雄激素性脱发诊疗指南（2019）》在临床剂量上明确区分了男女，女性推荐2%浓度，因为女性使用5%浓度的米诺地尔后，局部或广泛多毛发生率明显增加了。</p>
+<p style="">法国生发小白管有两种浓度可选，分别是女士专用的2%浓度以及男士专用的5%浓度。我选择的是2%浓度，这个浓度相对比较安全。咱不想成为秃子，但也不想成为猕猴桃女孩！</p>
+<p style="text-align:center;"><img src="img/kol1-04.jpg" alt=""></p>
+<p style="">脂溢性头皮外加油头的我，非常在意使用肤感的清爽。这款产品的肤感有惊艳到我，整个质地像水一样清澈且流动性强，喷洒在头皮上会感觉冰冰凉，一点油腻感都没有。晚上用，第二天一早起来头皮还是干爽的。</p>
+<p style="text-align:center;"><img src="img/kol1-05.jpg" alt=""></p>
+<p style="">尤其方便的一点是，小白管有两种喷头，需要大范围喷的时候用普通喷头，需要精准喷在局部，可以换上带细管的喷头。</p>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style="text-align:center;"><img src="img/kol1-06.jpg" alt=""></p></td><td><p style="text-align:center;"><img src="img/kol1-07.jpg" alt=""></p></td></tr></table></div>
+<p style="text-align:center;">（刚开始使用的图，可以看出发缝还是很明显的）</p>
+<p style="">法国生发小白管主要作用于毛发休止期，它能够唤活休止期毛囊，让“非绒毛”发量显著增加。我一般每天早晚各用一次，每次用的剂量不超过7喷。坚持使用了大概四个月左右，发际线周围就长出了很多细小绒毛，发缝也显得没那么明显了。大家普遍担心的“狂脱期”，在我个人使用中是没有的，平常脱发的量很正常，没有明显增多。</p>
+<p style="">（此处放现在的发量图）</p>
+<p style="">总的来说，米诺地尔还是值得一试的！各位秃头姐妹快点用起来！！</p>
+<h5 style="">四、发布和执行</h5>
+<h6 style="">1、发布前准备</h6>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>事项</strong></p></td><td><p style=""><strong>具体内容</strong></p></td><td><p style=""><strong>完成标准</strong></p></td></tr><tr><td><p style="">问题确认</p></td><td><p style="">核对问题 26548758 的页面可正常访问；查看该问题下已有高赞回答，确认本回答的切入角度与其有所区分</p></td><td><p style="">问题有效，切入角度明确</p></td></tr><tr><td><p style="">稿件核对</p></td><td><p style="">逐句核对字数（brief 要求 1500 至 2000 字）、知乎敏感词与禁词；核对医药类表述（批准信息、适应症、用法用量）与品牌资料一致；核对竞品相关描述为个人使用体验，不作不实比较</p></td><td><p style="">稿件符合 brief 要求，医药表述与品牌资料一致</p></td></tr><tr><td><p style="">产品信息</p></td><td><p style="">核对产品名称（不写外包装英文名）、浓度（2%）、规格与价格，并与品牌确认</p></td><td><p style="">产品信息与品牌确认一致</p></td></tr><tr><td><p style="">图片版权</p></td><td><p style="">逐张确认图片来源：本人实拍或品牌授权；替换“（此处放现在的发量图）”占位文字，换成实际图片</p></td><td><p style="">每张图片均有明确来源或授权，无占位文字</p></td></tr><tr><td><p style="">合作披露</p></td><td><p style="">按知乎平台规则，在回答中标注品牌合作关系</p></td><td><p style="">合作标识已添加且位于可见位置</p></td></tr><tr><td><p style="">定稿确认</p></td><td><p style="">由品牌书面确认最终稿件、图片与产品信息</p></td><td><p style="">双方书面确认，并留存版本记录</p></td></tr></table></div>
+<h6 style="">2、发布执行</h6>
+<p style="margin-left:0em;">发布形式：知乎回答 1 篇，以达人本人账号发布，已发布（链接见第三部分）</p>
+<p style="margin-left:0em;">发布时间：以平台显示的发布时间为准</p>
+<p style="margin-left:0em;">格式检查：段落间距、图片顺序与定稿一致，图片加载正常</p>
+<p style="margin-left:0em;">即时核验：打开页面确认回答完整展示、合作标识可见、图片无缺失</p>
+<p style="margin-left:0em;">归档留存：保存发布链接、页面截图与发布时间，同步交付品牌方</p>
+<h6 style="">3、发布后互动</h6>
+<p style="margin-left:0em;">评论回复：回答发布后 24 小时内回复真实提问，回复内容与产品实际使用体验保持一致，不夸大功效</p>
+<p style="margin-left:0em;"> 质疑处理：对质疑做事实层面的回应，不删除负面评论，不与用户争执</p>
+<p style="margin-left:0em;">品牌相关问题：涉及规格、成分、检测、价格的问题，先转交品牌方确认，再统一答复</p>
+<p style="margin-left:0em;">内容修改：如需修改已发布内容，须先取得品牌方同意，并在回答中注明修改时间</p>
+<h6 style="">4、沟通与交付</h6>
+<p style="margin-left:0em;">执行节点：稿件确认 → 图片确认 → 发布 → 交付链接与截图 → 合作结束</p>
+<p style="margin-left:0em;">书面留存：所有修改意见与确认结果通过微信或邮件留存，作为结算与复核依据</p>
+<p style="margin-left:0em;">结算依据：以发布链接、发布时间与书面确认记录为准</p>
+</div></div>
+
+<h3 class="subhead" data-zh="所研有方-知乎回答种草策划" data-en="Suoyan Youfang KOL seeding plan (Zhihu)">所研有方-知乎回答种草策划</h3>
+<div class="work-body"><div class="outline doc-body-text">
+<h5 style="">一、项目概览</h5>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>项目</strong></p></td><td><p style=""><strong>内容</strong></p></td></tr><tr><td><p style="">发布形式</p></td><td><p style="">知乎回答 1 篇</p></td></tr><tr><td><p style="">目标问题</p></td><td><p style="">哪些洗衣液品牌值得推荐？为什么？（问题已存在，直接回答）</p></td></tr><tr><td><p style="">合作产品</p></td><td><p style="">所研有方真丝洗衣液</p></td></tr><tr><td><p style="">规格与价格</p></td><td><p style="">500ml，179 元（以其他资料为准）</p></td></tr><tr><td><p style="">检测报告</p></td><td><p style="">品牌暂未提供，文中不写数值型功效、认证或检测结论</p></td></tr><tr><td><p style="">达人人设</p></td><td><p style="">真丝重度爱好者，日常忙碌，<strong>重视衣物质感与生活仪式感</strong></p></td></tr></table></div>
+<h5 style="">二、内容目标</h5>
+<p style="margin-left:0em;">通过个人真实使用经历，建立读者对<strong>真丝洗护的信任</strong></p>
+<p style="margin-left:0em;">让读者理解“<strong>按面料细分选洗衣液</strong>”的思路，进而认识所研有方真丝产品</p>
+<p style="margin-left:0em;">借助知乎问题的搜索属性，形成<strong>长期可被检索到</strong>的回答</p>
+<h5 style="">三、内容脚本</h5>
+<h6 style="">1、内容框架</h6>
+<p style="margin-left:0em;">1、开头：真丝爱好者的痛点与个人经历（1 段）</p>
+<p style="margin-left:0em;">2、配方逻辑：真丝为什么需要单独养护，以丝养丝的理念（2 段）</p>
+<p style="margin-left:0em;">3、产品体验：弱酸配方、褶皱改善、手洗与机洗、按压瓶盖</p>
+<p style="margin-left:0em;">4、香味感受：晚香玉的具体描述与穿着场景</p>
+<p style="margin-left:0em;">5、总结推荐：适合哪些人，在什么情况下值得选</p>
+<h6 style="">广告脚本</h6>
+<h6 style="">【已定稿并发布<a href="https://www.zhihu.com/question/26523703/answer/3061953947" target="_blank" rel="noopener">https://www.zhihu.com/question/26523703/answer/3061953947</a>】</h6>
+<p style=""><strong>问题：哪些洗衣液品牌值得推荐</strong><strong>？</strong><strong>为什么？</strong></p>
+<p style="">真丝重度爱好者火速抢过话筒！！！炎炎夏日我的命都是真丝衣服给的，但众所周知这材质的衣服都不好伺候啊啊啊——用过市面上大部分洗衣液之后我悟了，所研有方才是我的终极归宿！</p>
+<p style="text-align:center;"><img src="img/kol2-01.jpg" alt=""></p>
+<p style="">首先，从洗衣液的配方上来看，所研有方可圈可点。</p>
+<p style="">买过真丝衣服的姐妹们都知道，这材质确实需要好好养护，比较娇贵。蚕丝，由丝素蛋白和丝胶蛋白组成。丝素蛋白占蚕丝的大部分，含有18种氨基酸。若清洁不当，真丝极易受损。</p>
+<p style="text-align:center;"><img src="img/kol2-02.jpg" alt=""></p>
+<p style="">所研有方的洗衣液中含有的小分子氨基酸，可深入衣服面料内部清洁，做到以丝养丝。一般我在洗之前都先泡三十分钟，泡过后大部分污渍基本都能被轻易洗掉。</p>
+<p style="text-align:center;"><img src="img/kol2-03.jpg" alt=""></p>
+<p style="">弱酸性的配方，与真丝面料的特性一致；而特有的山茶花精粹成分，能保持真丝衣物原有的色泽，洗完后丝丝滑滑，面料光泽度up，晾晒过后褶皱基本可以忽略，不用再费劲去熨烫，对我这种要兼顾上班上学、经常忙得脚不沾地的人来说简直是福音啊！！</p>
+<p style="text-align:center;"><img src="img/kol2-04.jpg" alt=""></p>
+<p style="">除了真丝洗衣液，所研有方的棉麻洗衣液也非常值得推荐。而对于棉麻衣服，我的主要需求就是，洗完之后衣服不发硬不变形，还要除皱。所研有方正好专业对口。</p>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style="text-align:center;"><img src="img/kol2-05.jpg" alt=""></p></td><td><p style="text-align:center;"><img src="img/kol2-06.jpg" alt=""></p></td></tr></table></div>
+<p style="">用所研有方的棉麻洗衣液洗出来的衣服，自然晾干后褶皱很少，柔软亲肤不变形，达到了抓起就能穿出门的那种程度，省时省事省心。除此之外，所研有方的棉麻洗衣液还具有除菌除螨的功效，高达99%的除菌率十分令人安心。</p>
+<p style="text-align:center;"><img src="img/kol2-07.jpg" alt=""></p>
+<p style="">一般来说我都习惯手洗真丝和棉麻材质的衣服，所研有方的洗衣液全都支持手洗和机洗，就非常方便，想用机洗的姐妹也能直接用！瓶盖处的按压设计，在使用上也相当简洁便利，一整个爱住了~</p>
+<p style="text-align:center;"><img src="img/kol2-08.jpg" alt=""></p>
+<p style="">除了要呵护面料，我挑洗衣液也很看重味道，咱女孩子的衣服就是要香香的穿着才能开心呀~就我用的那些个洗衣液里头，所研有方算是非常注重味道的，它甚至还贴心地将香味的前调、中调、后调标明在了瓶子外面的小吊牌上，就是一整个一目了然，非常在意香气的姐妹，直接根据瓶子上的吊牌去选就行，完全避免了开盲盒买到自己不爱的香型。（PS：这个展示香型的吊牌甚至还能挂在衣柜里作挂香用！)</p>
+<p style="">就香味来说，真丝和棉麻洗衣液是我最爱的两款。真丝洗衣液的味道跟它的名字一样，“温情晚香玉”，没有脂粉的俗气，只有淡淡的、温柔的幽香，高级又纯净。这个气味让我想起电影《赎罪》里凯拉·奈特莉穿着的那条墨绿的吊带连衣裙——真丝的光泽感勾勒出少女紧致美好的身材，墨绿的颜色低调不张扬，却有着让人无法忽视的美。每次穿着“温情晚香玉”味道的衣物，都让人感觉生活幸福度和精致度都大大提高了。用所研有方的真丝洗衣液去洗衣服，已经成为我日常生活中不可或缺的一种仪式感。</p>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style="text-align:center;"><img src="img/kol2-09.jpg" alt=""></p></td><td><p style="text-align:center;"><img src="img/kol2-10.png" alt=""></p></td></tr></table></div>
+<p style="">（图片来源于水印）</p>
+<p style="">棉麻洗衣液香味名叫“珍华乌木”，这款香气相比起“温情晚香玉”的幽香，要更浓烈、突出一些。更加难能可贵的是，作为一款洗衣液，它的留香甚至比我某些香水还强！！！（震惊脸）穿着“珍华乌木”味道的衣服出门，甚至会被追问用的啥牌子香水。这个味道，用一句话形容就是：狠狠地坠入阳光环抱的云朵中！非常让人很有安全感。棉麻衣服配上木质香调，质感一绝，这个真的可无脑猛冲！</p>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style="text-align:center;"><img src="img/kol2-11.jpg" alt=""></p></td><td><p style="text-align:center;"><img src="img/kol2-12.png" alt=""></p></td></tr></table></div>
+<p style="">（图片来源于天猫所研有方旗舰店）</p>
+<p style="">所研有方算是我放心尖尖上的宝藏国货了，尤其对于我这种真丝爱好者来说，真的很难不爱啊！爱穿真丝棉麻的姐妹们一定要去试试看!!!</p>
+<h5 style="">四、发布和执行</h5>
+<h6 style="">1、发布前准备</h6>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>事项</strong></p></td><td><p style=""><strong>具体内容</strong></p></td><td><p style=""><strong>完成标准</strong></p></td></tr><tr><td><p style="">问题确认</p></td><td><p style="">核对目标问题页面可正常访问；查看该问题下已有高赞回答，确认本回答的切入角度与其有所区分</p></td><td><p style="">问题有效，切入角度明确</p></td></tr><tr><td><p style="">稿件核对</p></td><td><p style="">逐句检查绝对化用语、数值型功效、比较性表述，以及未经检测报告支持的内容</p></td><td><p style="">稿件中不含未经证实的数值与绝对化用语</p></td></tr><tr><td><p style="">产品信息</p></td><td><p style="">核对规格（500ml）与价格（179 元），以其他资料为准；与品牌确认当前售价与上架状态</p></td><td><p style="">规格、价格与品牌确认一致</p></td></tr><tr><td><p style="">图片版权</p></td><td><p style="">逐张确认图片来源：自拍或品牌授权；删除“图片来源于水印”等无效说明，改为准确的来源标注</p></td><td><p style="">每张图片均有明确来源或授权</p></td></tr><tr><td><p style="">合作披露</p></td><td><p style="">按知乎平台规则，在回答中标注品牌合作关系</p></td><td><p style="">合作标识已添加且位于可见位置</p></td></tr><tr><td><p style="">定稿确认</p></td><td><p style="">由品牌书面确认最终稿件、图片与产品信息</p></td><td><p style="">双方书面确认，并留存版本记录</p></td></tr></table></div>
+<h6 style="">2、发布执行</h6>
+<p style="margin-left:0em;">发布形式：知乎回答 1 篇，以达人本人账号发布</p>
+<p style="margin-left:0em;">发布时间：安排在目标用户活跃的时段，并避开品牌大促与竞品集中发布的时间点</p>
+<p style="margin-left:0em;">格式检查：段落间距、图片顺序、表情符号显示与原稿一致，图片加载正常</p>
+<p style="margin-left:0em;">即时核验：发布后立即打开页面，确认回答完整展示、合作标识可见、图片无缺失</p>
+<p style="margin-left:0em;">归档留存：保存发布链接、页面截图与发布时间，同步交付品牌方</p>
+<h6 style="">3、发布后互动</h6>
+<p style="margin-left:0em;">评论回复：回答发布后 24 小时内回复真实提问，回复内容与产品实际使用体验保持一致，不夸大功效</p>
+<p style="margin-left:0em;">质疑处理：对质疑做事实层面的回应，不删除负面评论，不与用户争执</p>
+<p style="margin-left:0em;">品牌相关问题：涉及规格、成分、检测、价格的问题，先转交品牌方确认，再统一答复</p>
+<p style="margin-left:0em;">内容修改：如需修改已发布内容，须先取得品牌方同意，并在回答中注明修改时间</p>
+<h6 style="">4、沟通与交付</h6>
+<p style="margin-left:0em;">执行节点：稿件确认 → 图片确认 → 发布 → 交付链接与截图 → 合作结束</p>
+<p style="margin-left:0em;">书面留存：所有修改意见与确认结果通过微信或邮件留存，作为结算与复核依据</p>
+<p style="margin-left:0em;">结算依据：以发布链接、发布时间与书面确认记录为准</p>
+</div></div>
+
+  </div>
+</article>
+
+<article class="view work" id="w-p-consult">
+  <div class="wrap">
+    <button class="back" data-go-view="c-proj" data-zh="← 返回项目策划" data-en="← Back to Project planning">← 返回项目策划</button>
+    <span class="label" data-zh="项目策划" data-en="Project planning">项目策划</span>
+    <h2 data-zh="商业咨询服务营销策划" data-en="Business Consulting Marketing Plan">商业咨询服务营销策划</h2>
+    <div class="work-body"><div class="outline doc-body-text">
+<p style="text-align:center;"><strong>小船 Littleboattan | </strong><strong>免費公開課營銷策劃</strong></p>
+<h5 style="">一、项目概览</h5>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>项目</strong></p></td><td><p style=""><strong>内容</strong></p></td></tr><tr><td><p style="">博主</p></td><td><p style="">Littleboattan 小船（YouTube）：YouTube 订阅超过 73 万，线上有超 3,000 位学员</p></td></tr><tr><td><p style="">投放目标</p></td><td><p style="">引导有专业经验、想开始做线上事业的观众预约免费公开课</p></td></tr><tr><td><p style="">投放渠道</p></td><td><p style="">Facebook Reels、Instagram Reels（Meta 旗下），YouTube 插播广告</p></td></tr><tr><td><p style="">广告数量</p></td><td><p style="">4 条：广告1 双场景口播；广告2 随机抽副业；广告3 美丽背景口播；广告4 A4 纸圈重点</p></td></tr><tr><td><p style="">落地页</p></td><td><p style="">https://info.littleboattan.com/star-webinar-1（四条广告使用同一链接，并分为直播与长青两类）</p></td></tr><tr><td><p style="">预算与周期</p></td><td><p style="">按目标注册数测算，见第四部分第 3 节；項目整體周期為三個月</p></td></tr></table></div>
+<h5 style="">二、内容目标</h5>
+<p style="margin-left:0em;">让目标观众预约免费公开课，并理解这节课能解决什么问题</p>
+<p style="margin-left:0em;">用四种不同的切入方式覆盖不同人群：专业变现、副业选择、零粉絲门槛、重点圈字</p>
+<p style="margin-left:0em;">通过直播与长青两类落地页，承接不同的报名需求</p>
+<p style="margin-left:0em;">建立小船作为线上课程方法论讲师的专业形象</p>
+<h5 style="">三、广告脚本</h5>
+<p style="text-align:center;"><strong>廣告1雙場景口播</strong></p>
+<p style="margin-left:0em;">Landing Page：<a href="https://info.littleboattan.com/star-webinar-1" target="_blank" rel="noopener">https://info.littleboattan.com/star-webinar-1</a>直播</p>
+<p style="margin-left:0em;">參考：  <a href="https://www.facebook.com/ads/library/?id=975451335058602" target="_blank" rel="noopener">https://www.facebook.com/ads/library/?id=975451335058602</a></p>
+<p style="margin-left:0em;">场景：室內場景（電腦做道具)</p>
+<p style="margin-left:0em;">戶外場景（酒店露台）</p>
+<p style="margin-left:0em;">剪辑注意：字幕除非特別說明，都是黑色字體打在視頻正上方中間的位置，如案例所示</p>
+<p style="margin-left:0em;">文案脚本</p>
+<p style="text-align:center;"><span style="color:#0000FF">(筆記本電腦擺在一邊開始講，電腦內容對應講的內容)</span></p>
+<p style="text-align:center;">如果你有專業、有經驗，</p>
+<p style="text-align:center;"><span style="color:#0000FF">（PPT白底黑大字：有專業、有經驗）</span></p>
+<p style="text-align:center;">也想開始做自己的線上事業，</p>
+<p style="text-align:center;"><span style="color:#0000FF">（PPT白底黑大字：做自己的線上事業）</span></p>
+<p style="text-align:center;">身邊一定有人跟你說：「現在太晚了，市場太飽和了。」</p>
+<p style="text-align:center;"><span style="color:#0000FF">（剪輯純黑背景，在正中間打上白色字幕：現在太晚了，市場太飽和了。）</span></p>
+<p style="text-align:center;">停！</p>
+<p style="text-align:center;"><span style="color:#0000FF">（PPT白底紅色大字：停！停字做成如案例所示的六角形圖表）</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">（剪輯鏡頭推近）</span></p>
+<p style="text-align:center;">这都不是真的！</p>
+<p style="text-align:center;">市場獎勵的是那些被看見的人，你專業，客戶也不一定會找上門。</p>
+<p style="text-align:center;">我幫助過的那些成功變現百萬<span style="color:#0000FF">（bi掉）</span>的素人，有很多他們開始做內容，更早讓對的人認識自己。</p>
+<p style="text-align:center;">你不用一下子把事業做很大。先把一件事講清楚、做好，讓別人知道：有這個問題，可以來找你。</p>
+<p style="text-align:center;">——————————————————————————————————————————————</p>
+<p style="text-align:center;"><span style="color:#0000FF">(換成豪華的酒店背景)</span></p>
+<p style="text-align:center;">我是小船，YouTube 訂閱超過 73 萬，也幫助超過 3,000 位學員，</p>
+<p style="text-align:center;">這個月我會在 Zoom 開免費直播。</p>
+<p style="text-align:center;">只用一節課，</p>
+<p style="text-align:center;">手把手教你怎麼吸引對的人，</p>
+<p style="text-align:center;">怎麼把內容做成付費客戶，怎麼把專業做成高價方案。</p>
+<p style="text-align:center;">如果你的備忘錄裡，還躺著「做副業」、「開始做內容」、「把專業變成收入」</p>
+<p style="text-align:center;">我相信這節課一定是你需要的</p>
+<p style="text-align:center;"><mark class="hl">CTA：</mark></p>
+<p style="text-align:center;"><mark class="hl">這場直播完全免費，</mark></p>
+<p style="text-align:center;"><mark class="hl">我只開一次，沒有錄影、沒有補課，錯過就真的沒下次。</mark></p>
+<p style="text-align:center;"><mark class="hl">直播席位有限，</mark></p>
+<p style="text-align:center;"><mark class="hl">點擊下方鏈接，</mark></p>
+<p style="text-align:center;"><mark class="hl">趕緊先預約起來吧</mark><mark class="hl">！</mark></p>
+<p style="text-align:center;"><strong>廣告2 隨機抽副業</strong></p>
+<p style="margin-left:0em;">Landing Page：<a href="https://info.littleboattan.com/star-webinar-1" target="_blank" rel="noopener">https://info.littleboattan.com/star-webinar-1</a></p>
+<p style="margin-left:0em;">參考：<a href="https://www.facebook.com/share/r/19fjNAFH9s/?mibextid=wwXIfr" target="_blank" rel="noopener">https://www.facebook.com/share/r/19fjNAFH9s/?mibextid=wwXIfr</a></p>
+<p style="margin-left:0em;">场景：室內場景（電腦做道具）</p>
+<p style="margin-left:0em;">素材：<a href="https://drive.google.com/file/d/1jjQ7BAxZRzwLF9UByBoFMDCCNBAwBG5L/view?usp=share_link" target="_blank" rel="noopener">https://drive.google.com/file/d/1jjQ7BAxZRzwLF9UByBoFMDCCNBAwBG5L/view?usp=share_link</a></p>
+<p style="margin-left:0em;">剪輯注意：需要配樂</p>
+<p style="margin-left:0em;">文案腳本</p>
+<p style="text-align:center;"><span style="color:#0000FF">（筆記本電腦屏幕對著觀眾，按下按鍵開始滾動）</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">滾動選項包括：</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">接案服務</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">做課賣課</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">做電商</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">搞代購</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">做短影音漲粉變現</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">經營自媒體接業配</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">[轉盤停住；筆指向螢幕]</span></p>
+<p style="text-align:center;">今天抽到的是：</p>
+<p style="text-align:center;">做課賣課。</p>
+<p style="text-align:center;">給我 5 分鐘，</p>
+<p style="text-align:center;">我先來研究一下這個怎麼做。</p>
+<p style="text-align:center;"><span style="color:#0000FF">[拿起《做課天書》，先不用展示这个书的封面，开始疯狂翻页，假装看记笔记研究]</span></p>
+<p style="text-align:center;"><span style="color:#0000FF">[切到自己拿着手机的口播画面]</span></p>
+<p style="text-align:center;">OK，現在我已經完全搞懂了！</p>
+<p style="text-align:center;">做課不是把知識錄成影片就好，</p>
+<p style="text-align:center;">還要把你的經驗整理成一套</p>
+<p style="text-align:center;">別人聽得懂、跟著做得到的方法。</p>
+<p style="text-align:center;"><span style="color:#0000FF">[拿起《做課天書》封面對著鏡頭]</span></p>
+<p style="text-align:center;">想要做客賣課，</p>
+<p style="text-align:center;">第一步，打開這本做客天書。</p>
+<p style="text-align:center;"><span style="color:#0000FF">[翻到「做課 6 大 SOP」相關頁面]</span></p>
+<p style="text-align:center;">第二步，跟著做課 6 大 SOP，</p>
+<p style="text-align:center;">從課程定位、內容規劃，</p>
+<p style="text-align:center;">到測試需求和設計定價，</p>
+<p style="text-align:center;">一步步把你的專業和經驗，</p>
+<p style="text-align:center;">整理成一門線上課程。</p>
+<p style="text-align:center;"><span style="color:#0000FF">[手指書上相關內容／翻到工具或範例頁]</span></p>
+<p style="text-align:center;">書裡也整理了具體步驟和實用工具，</p>
+<p style="text-align:center;">讓你知道每一步可以怎麼開始，</p>
+<p style="text-align:center;">不用對著空白頁，不知道從哪裡下手。</p>
+<p style="text-align:center;"><span style="color:#0000FF">[回到人像；拿著《做課天書》用自拍角度對著鏡頭]</span></p>
+<p style="text-align:center;">只要跟著我的做課 6 大 SOP，複製我的做課邏輯，你也能把自己的專業和經驗，一步步整理成線上課程。</p>
+<p style="text-align:center;"><mark class="hl">CTA：</mark></p>
+<p style="text-align:center;"><mark class="hl">那你接下來該怎麼開始呢？</mark></p>
+<p style="text-align:center;"><mark class="hl">第一步，這本60多頁的實戰天書</mark></p>
+<p style="text-align:center;"><mark class="hl">拿回去，從頭看到尾</mark></p>
+<p style="text-align:center;"><mark class="hl">裡面我把如何從0做知識付費</mark></p>
+<p style="text-align:center;"><mark class="hl">在網絡不花一分錢獲客到成交</mark></p>
+<p style="text-align:center;"><mark class="hl">統統講的明明白白</mark></p>
+<p style="text-align:center;"><mark class="hl">接下來</mark></p>
+<p style="text-align:center;"><mark class="hl">再送你一堂公開課</mark></p>
+<p style="text-align:center;"><mark class="hl">告訴你要如何搭建自動化的線上生意</mark></p>
+<p style="text-align:center;"><mark class="hl">看完了這些，如果你決定好要行動</mark></p>
+<p style="text-align:center;"><mark class="hl">我再給你這</mark></p>
+<p style="text-align:center;"><mark class="hl">7大做課工具包</mark></p>
+<p style="text-align:center;"><mark class="hl">你照搬我的工具和模板，馬上能落地</mark></p>
+<p style="text-align:center;"><mark class="hl">所有教學和福利就在下面的連結</mark></p>
+<p style="text-align:center;"><mark class="hl">在我後悔之前，趕緊領走</mark><mark class="hl">！</mark></p>
+<p style="text-align:center;"><strong>廣告3 美麗背景口播</strong></p>
+<p style="margin-left:0em;">Landing Page：<a href="https://info.littleboattan.com/star-webinar-1" target="_blank" rel="noopener">https://info.littleboattan.com/star-webinar-1</a></p>
+<p style="margin-left:0em;">參考：<a href="https://www.facebook.com/ads/library/?id=1495434462401365" target="_blank" rel="noopener">https://www.facebook.com/ads/library/?id=1495434462401365</a></p>
+<p style="margin-left:0em;">場景：室外場景，口播</p>
+<p style="margin-left:0em;">文案腳本</p>
+<p style="text-align:center;"><span style="color:#0000FF">(開頭可以禁止地坐在單車上或者坐在某個有漂亮背景的室外，背重點是背景要漂亮並且光纖不能太暗)</span></p>
+<p style="text-align:center;">給我一分鐘，我告訴你怎麼把你的專業和經驗打造成一個線上產品。</p>
+<p style="text-align:center;"><span style="color:#0000FF">（剪輯貼上線下公開課和很多粉絲互動的素材)</span></p>
+<p style="text-align:center;">不需要先有很多粉絲，</p>
+<p style="text-align:center;"><span style="color:#0000FF">（剪輯貼上小船在演講的素材)</span>也不需要有做課經驗。</p>
+<p style="text-align:center;"><span style="color:#0000FF">（給一個電腦打字的鏡頭)</span></p>
+<p style="text-align:center;">只要你有一台電腦，</p>
+<p style="text-align:center;"><span style="color:#0000FF">（切換到漂亮背景的口播）</span>加上你已經累積的知識和經驗，就可以開始了。</p>
+<p style="text-align:center;">那這套方法，跟你在網路上看到的其他方法，到底有什麼不一樣？</p>
+<p style="text-align:center;"><span style="color:#0000FF">（剪輯貼上之前小船在日本工作的素材）</span></p>
+<p style="text-align:center;">你看，7 年前我還是在日本工作的上班族。</p>
+<p style="text-align:center;">後來，<span style="color:#0000FF">（剪輯貼上小船早期錄課素材）</span></p>
+<p style="text-align:center;">我拿著一台手機，錄製了自己的第一門線上課程。</p>
+<p style="text-align:center;">一路做到現在，</p>
+<p style="text-align:center;"><span style="color:#0000FF">（剪輯貼上學員案例素材）</span>我也輔導過 3000 多位學員，把他們的專業和經驗，整理成線上產品和服務。</p>
+<p style="text-align:center;">我發現，很多人都有一技之長，</p>
+<p style="text-align:center;">只是他們不知道，自己累積的經驗，也能變成別人需要的解決方案。</p>
+<p style="text-align:center;">而這些年，不管是我自己做課，還是輔導不同領域的學員，</p>
+<p style="text-align:center;">我都看到了大家最容易卡在哪裡，以及要怎麼一步一步解決。</p>
+<p style="text-align:center;">所以現在，我想把這套方法分享給你。</p>
+<p style="text-align:center;">在我的免費公開課裡，我會讓你知道第一步該做什麼，接下來又該怎麼走。</p>
+<p style="text-align:center;"><mark class="hl">CTA：</mark></p>
+<p style="text-align:center;"><mark class="hl">如果你也想把自己的專業和經驗，打造成屬於你的線上事業，</mark></p>
+<p style="text-align:center;"><mark class="hl">現在就點擊下方連結，填寫資料，註冊免費公開課，</mark></p>
+<p style="text-align:center;"><mark class="hl">我們課堂見！</mark></p>
+<p style="text-align:center;"><strong>廣告4 A4紙圈重點</strong></p>
+<p style="margin-left:0em;">Landing Page：<a href="https://info.littleboattan.com/star-webinar-1" target="_blank" rel="noopener">https://info.littleboattan.com/star-webinar-1</a></p>
+<p style="margin-left:0em;">參考：<a href="https://www.instagram.com/reel/Db_ysEdxgjZ/?rpxt=ZjJhdndmdmg4YTl5" target="_blank" rel="noopener">https://www.instagram.com/reel/Db_ysEdxgjZ/?rpxt=ZjJhdndmdmg4YTl5</a></p>
+<p style="margin-left:0em;">室內場景，不說話，</p>
+<p style="margin-left:0em;">準備一隻紅色馬克筆用來畫圈</p>
+<p style="margin-left:0em;">素材：打印一張實體的A4紙，內容：</p>
+<p style=""><a href="https://drive.google.com/file/d/1TsJmL3zjUJ2rftuhucRJ8VNei9mZQoHw/view?usp=share_link" target="_blank" rel="noopener">https://drive.google.com/file/d/1TsJmL3zjUJ2rftuhucRJ8VNei9mZQoHw/view?usp=share_link</a></p>
+<p style="margin-left:0em;">剪接注意：需要配樂，參考廣告裡面那種激昂的有節奏感的音樂</p>
+<p style="margin-left:0em;">文案腳本</p>
+<p style="text-align:center;"><span style="color:#0000FF">（紙張放左邊，人站右邊拿著紅色馬克筆）</span></p>
+<p style="text-align:center;">按照如下順序在紙上圈出字<span style="color:#0000FF">（具體參照素材中的文件“A4紙打印內容圈字版”</span><span style="color:#0000FF">）</span>：</p>
+<p style="text-align:center;"><strong>1.零粉絲</strong></p>
+<p style="text-align:center;"><strong>2.經驗變收入</strong></p>
+<p style="text-align:center;"><strong>3.打造網路事業</strong></p>
+<p style="text-align:center;"><strong>4.免費</strong></p>
+<p style="text-align:center;"><strong>5.公開課</strong></p>
+<p style="text-align:center;"><strong>6.狠狠圈出左下角的時間</strong></p>
+<h6 style="">剪辑与素材规范</h6>
+<p style="margin-left:0em;">字幕：除非特别说明，字幕均为黑色字体，位于画面正上方中间</p>
+<p style="margin-left:0em;">配乐：广告2、广告4 需要配乐，风格参考广告中激昂、有节奏感的音乐；广告1、广告3 未指定</p>
+<p style="margin-left:0em;">数字遮挡：广告1 中“百万”字样以画面遮挡处理（SOP 所称 bi掉），不在口播中直接读出</p>
+<p style="margin-left:0em;">素材分享：分享给剪辑师时，须加入剪辑师邮箱开放权限，不使用可转发的分享链接；项目完成后移除权限</p>
+<p style="margin-left:0em;">成片存档：成片上传 YouTube 时设为 unlisted，标题格式为【类别】创作人｜广告的第一句文案或主题，并在存档索引中登记</p>
+<p style="margin-left:0em;">文件命名：按 SOP 第 3 节的编号命名逻辑命名，并在广告讲稿的 Filename 栏填写名称</p>
+<p style="margin-left:0em;">追踪参数（UTM）：campaign source 为 fb 或 yt，medium 固定为 ad，campaign name 填受众编号，content 填素材编号，term 仅用于训练营等活动，长青投放留空；所有参数统一小写、不含空格，短链统一使用 Bitly 生成并登记</p>
+<h5 style="">四、发布和执行</h5>
+<h6 style="">1、发布前准备</h6>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>事项</strong></p></td><td><p style=""><strong>具体内容</strong></p></td><td><p style=""><strong>完成标准</strong></p></td></tr><tr><td><p style="">脚本定稿</p></td><td><p style="">确认四条脚本为定稿版本，拍摄前完成脚本确认，并留存版本记录</p></td><td><p style="">版本确认，记录已留存</p></td></tr><tr><td><p style="">落地页与追踪</p></td><td><p style="">核对 https://info.littleboattan.com/star-webinar-1 可正常访问、报名流程正常；确认 UTM 链接、Zapier、Converkit 与 Facebook / Google 追踪代码均正常触发；确认长青广告是否需要单独的长青落地页</p></td><td><p style="">落地页可访问，追踪数据正常记录，长青广告对应页面明确</p></td></tr><tr><td><p style="">直播场次与 Zoom</p></td><td><p style="">确认直播时间，并设置 Zoom 网络研讨会与直播邀请信；核对广告中“这个月”“只开一次”“席位有限”等表述与实际场次一致</p></td><td><p style="">表述与场次安排一致，Zoom 设置完成</p></td></tr><tr><td><p style="">数字与事实</p></td><td><p style="">核对“YouTube 订阅超过 73 万”“帮助超过 3,000 位学员”“7 年前在日本工作”等描述</p></td><td><p style="">每项数字均有可查来源</p></td></tr><tr><td><p style="">收入与效果表述</p></td><td><p style="">核对“成功变现百万”“不花一分钱获客到成交”“付费客户”等表述；依 SOP 第 9 节，收入、成交、付费、赚钱、免费及数字化成绩均属高风险表述，需逐条判定</p></td><td><p style="">表述有依据，或已改为低风险的写法</p></td></tr><tr><td><p style="">脚本校对</p></td><td><p style="">校对错别字与繁简用字，统一用字（如“做课”“卖课”）</p></td><td><p style="">无错别字，用字统一</p></td></tr><tr><td><p style="">地区资格</p></td><td><p style="">若投放地区列入金融服务验证范围（如台湾、新加坡、澳洲等），须先为每个广告账号与地区分别完成 Financial Service Verification，并提交完整的落地页链接</p></td><td><p style="">验证通过，无流量限制</p></td></tr><tr><td><p style="">素材版权</p></td><td><p style="">核对参考广告与素材的使用权限，包括书籍封面、第三方画面与音乐授权</p></td><td><p style="">每项素材均有授权或自有来源</p></td></tr><tr><td><p style="">平台政策</p></td><td><p style="">核对 Meta 与 YouTube 广告政策；提交审核前，确认广告与着陆页文案一致</p></td><td><p style="">文案与画面符合平台政策</p></td></tr></table></div>
+<h6 style="">2、投放执行</h6>
+<p style="margin-left:0em;">投放渠道：Facebook Reels、Instagram Reels（竖版），YouTube 插播广告（规格以平台要求为准）</p>
+<p style="margin-left:0em;">投放目标：统一选择 Lead（留资注册）作为投放目标</p>
+<p style="margin-left:0em;">投放节奏：直播广告通常周一、周二设置，周二开跑，最晚周三开跑；若时间许可，于直播前 7 至 8 日开始投放，让广告尽早过审</p>
+<p style="margin-left:0em;">测试与放量：前两天用于测试不同受众与素材，中后期集中预算于已优化的广告组合</p>
+<p style="margin-left:0em;">上线方式：素材需在投放前 1 至 2 天完成上架与审核，并建议于投放首日凌晨 12 点同时开始</p>
+<p style="margin-left:0em;">受众结构：Facebook 先建 2 个冷受众、1 个温受众；YouTube 先建 3 个冷受众、2 个温受众；所有直播广告须排除温热名单（已在私域中的用户）</p>
+<p style="margin-left:0em;">长青广告：直播期间，将日常长青广告预算降至 10 至 20 美元／天，不完全关闭，避免重开后从零开始优化</p>
+<p style="margin-left:0em;">拒登处理：Facebook 广告被拒后，删除该广告并重新编辑送审，不在账号中保留被拒记录；YouTube 依次走自助申诉、人工审核表单，仍未通过时再请平台经理协助</p>
+<p style="margin-left:0em;">诈骗提示：Facebook 不会以邮件或私信要求限时处理封号，收到此类信息须视为诈骗，并以广告账号后台为准</p>
+<h6 style="">3、预算测算</h6>
+<p style="">以下测算依据 SOP 中的历史经验，实际数值以投放后台为准。</p>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>指标</strong></p></td><td><p style=""><strong>数值</strong></p></td><td><p style=""><strong>计算方式</strong></p></td></tr><tr><td><p style="">CPL（Cost Per Lead）</p></td><td><p style="">约 8 至 10 美元</p></td><td><p style="">依素材质量浮动</p></td></tr><tr><td><p style="">Show-up Rate</p></td><td><p style="">约 23%</p></td><td><p style="">注册用户中实际出席的比例</p></td></tr><tr><td><p style="">预算</p></td><td><p style="">目标注册数 × CPL</p></td><td><p style="">例：目标注册 1,000，预算约 8,000 至 10,000 美元</p></td></tr><tr><td><p style="">出席人数</p></td><td><p style="">预算 × Show-up Rate ÷ CPL</p></td><td><p style="">例：10,000 美元约可带来 230 人左右出席</p></td></tr></table></div>
+<h6 style="">4、投放期间日常工作</h6>
+<div class="doc-table-wrap"><table class="doc-table"><tr><td><p style=""><strong>频率</strong></p></td><td><p style=""><strong>事项</strong></p></td></tr><tr><td><p style="">每天（约 15 分钟）</p></td><td><p style="">查看 Facebook 与 YouTube 的广告成本（近 3、7、14 天）；按需调整受众预算，每次调整后等待 3 天再变动；检查直播观看页可正常播放；查看广告账户余额，余额低于 10,000 美元时与小船讨论充值</p></td></tr><tr><td><p style="">每 7 天（约 5 分钟）</p></td><td><p style="">记录上、中、下旬各广告平台的花费；导出 Facebook 名单并登记；处理广告评论区留言</p></td></tr><tr><td><p style="">每次直播结束</p></td><td><p style="">更新直播总数据表；按月结算直播广告花费</p></td></tr></table></div>
+<h6 style="">5、发布后互动</h6>
+<p style="margin-left:0em;">评论回复：广告评论区与私信在 24 小时内回复咨询，回复内容以公开课信息为准</p>
+<p style="margin-left:0em;">报名承接：报名用户按流程接收直播提醒与课程信息</p>
+<p style="margin-left:0em;">内容变更：已上线广告如需修改文案或画面，须重新提交审核，并记录变更时间</p>
+<h6 style="">6、沟通与交付</h6>
+<p style="margin-left:0em;">执行节点：脚本定稿 → 拍摄与剪辑 → 素材确认 → 平台审核 → 上线 → 直播</p>
+<p style="margin-left:0em;">书面留存：脚本版本、成片、投放设置截图与 UTM 登记表统一归档</p>
+<p style="margin-left:0em;">素材归档：广告素材与参考链接归档到同一文件夹，并在存档索引中登记</p>
+</div></div>
+
+  </div>
+</article>
+
+<article class="view work" id="w-o-rednote">
+  <div class="wrap">
+    <button class="back" data-go-view="home" data-zh="← 返回首页" data-en="← Back to home">← 返回首页</button>
+    <span class="label" data-zh="媒介运营" data-en="Media operations">媒介运营</span>
+    <h2 data-zh="小红书平台—Joyce的审美笔记" data-en="Rednote – Joyce's Aesthetic Notes">小红书平台—Joyce的审美笔记</h2>
+    <div class="work-body"><p data-zh="从零运营个人账号，首月未投流获得 630 余名粉丝。" data-en="Built a personal account from zero; 630+ followers in the first month with no paid promotion.">从零运营个人账号，首月未投流获得 630 余名粉丝。</p>
 <div class="outline">
 <img src="img/rednote-01.png" alt="小红书账号截图">
 <h5>账号概述</h5>
@@ -443,52 +864,94 @@
 <h6>第二阶段：付费咨询</h6>
 <p>当账号积累一定规模的精准用户和信任后，将逐步测试一对一线上穿搭咨询。服务内容包括：</p>
 <ul><li>穿搭风格定位</li><li>单品选择建议</li><li>色彩搭配建议</li><li>品牌推荐</li><li>场景化穿搭建议</li><li>衣橱优化建议</li></ul>
-</div><div class="foot" data-zh="单篇最高浏览近 1.2 万" data-en="Top video nearly 12K views">单篇最高浏览近 1.2 万</div></div>
-      </div>
-    </div>
+</div></div>
   </div>
+</article>
+
+<article class="view work" id="w-b-mag">
+  <div class="wrap">
+    <button class="back" data-go-view="home" data-zh="← 返回首页" data-en="← Back to home">← 返回首页</button>
+    <span class="label" data-zh="品牌软广" data-en="Brand advertorials">品牌软广</span>
+    <h2 data-zh="杂志品牌软广" data-en="Magazine Brand Advertorial">杂志品牌软广</h2>
+    <div class="work-body"><div class="outline doc-body-text">
+<p style="text-align:center;text-indent:0;font-weight:700;font-size:30px;line-height:1.4;color:#2b2218;margin:8px 0 26px;">Ticket To The Moon：让我们一起双脚离地！</p>
+<p style="text-align:justify;margin-left:0em;"><strong>采访：钟佳琳、豫树、张乐</strong></p>
+<p style="text-align:justify;margin-left:0em;"><strong>撰稿：张乐、豫树</strong></p>
+<p style="text-align:justify;margin-left:0em;"><strong>编辑：钟佳琳</strong></p>
+<p style="text-align:justify;margin-left:0em;"><strong>供图：Ticket To The Moon</strong></p>
+<p style="text-indent:2em;margin-left:0em;">来自巴厘岛的原创手工吊床户外品牌 “Ticket To The Moon”（以下简称：TTTM）制造了一张“通往月球的登机牌”。在双脚离地的瞬间，效率被按下暂停键，陌生人变成同行者，在品牌中也生长出一个松弛却有黏性的社群。</p>
+<p style="margin-left:0em;"><strong>悬浮</strong><strong>——</strong><strong>作为一种</strong><strong>生活方式</strong></p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">吊床最早出现在前哥伦布时期的中美洲和加勒比地区，是用棉纤维或树皮绳编成、系在梁柱或树间的“离地睡床”，通过抬高身体、保持通风来躲避潮湿和蛇虫，在原住民村落里往往一屋多床，既是家人休息之处，也是邻里来往、照看孩子的共享空间，深嵌在社区日常生活之中。15、16世纪起，欧洲航海者把这种网床带上军舰，吊床因能随船摇晃、方便收起而成为高密度船舱和军营中的标准床位，一整层甲板排满吊床，实际上构成了一个紧密的“集体睡眠系统”。进入近现代，吊床一方面在热带地区继续作为普通家庭和军队、探险队的实用装备存在，另一方面，在公园、校园、海滩和节庆活动中，吊床被重新塑造成轻量的公共休憩装置：人们在树与立柱之间共同使用吊床，让这种原本源自热带村落的工具，继续在当代城市与旅游景观里参与搭建社区氛围与地方身份。</p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">作为现代社会中的一种“悬浮的生活方式”，吊床在物理上让身体脱离地面、在时间上暂时退出高效节奏、在社会关系上打散正式等级。作为社群营造的媒介，它并不依赖号召与动员，而是以一种轻盈、可挪动、半开放的存在潜入日常，将原本冷硬的缝隙空间，悄然转写成可以放缓脚步、自在共享、彼此相遇的生活场景。</p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">来自法国的背包客Charly，正是在这种悬浮的生活方式中找到了灵感。Charly从小便对吊床情有独钟，常用父亲的旧草网自己动手制作吊床。在印度旅行时，他买来几块涤纶布，将两端系于树上制成吊床，用以防尘防虫。那段时间，他在印度西部过着“嬉皮士”般的生活，与背包客们一起吊床露营。有时，同一棵树上竟能挂满三十多个吊床。</p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">1996年，Charly在巴厘岛旅行时，偶然发现了一种轻盈而坚韧的新型材质——降落伞尼龙。他随即萌生了一个念头：要创造一款轻便、易携、搭建快捷的理想吊床。于是，TTTM吊床应运而生。这款吊床配有可收纳的储物袋，便于携带与安全存放；航海绳索与不锈钢挂钩让搭建过程简单迅速；标志性的三重互锁缝线则确保了安全性。面料轻盈透气、富有弹性、防霉且耐用，并有多种鲜艳色彩可供选择——此款吊床一经推出，便在旅行者与露营爱好者间引起热烈反响。</p>
+<p style="margin-left:0em;"><strong>用吊床连接彼此</strong></p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">在欧洲，吊床早已成为音乐节文化的一部分。TTTM中国区负责人Alvin描述道，许多音乐节都会设有专门的吊床休息区——“搭几根柱子，或是用很多支柱交错出一个空间，中间挂满吊床。DJ台可能就在不远处，大家有的躺在吊床上，有的坐在吊床旁，听一些比较放松的音乐，而不是强节奏的电子乐。那种氛围很chill（松弛），也更贴近自然。”他解释道，“当你回想那种场景，会记得自己是躺在吊床上，听着音乐、欣赏表演。那种感受跟站在人群中完全不同。”</p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">欧洲各地的音乐节、集市和街头便是Charly最初的吊床售卖市场。在多次欧洲音乐节上取得巨大成功后，他意识到，售卖吊床也许不仅仅是获取自己旅行开支的方式，更是对一种全新的生活理念的推广。1998年，TTTM正式注册为品牌，并在巴厘岛开设了第一家门店。如今，TTTM吊床的粉丝遍布世界各地，他们因共同的热爱而相聚，逐渐形成了一种社群文化——人们分享的不仅是吊床带来的轻盈与自由，更是一种对自然、社群与生活方式的重新理解。</p>
+<p style="text-indent:2em;text-align:justify;margin-left:0em;">“我们有一句slogan——‘Keep your feet off the ground’（让你的双脚离地）”，这不仅指吊床带来的身体体验，更象征一种精神状态。Alvin说：“相比帐篷贴着地面睡觉，吊床能让人保持一种自然的悬浮状态，更放松，也更舒适。我觉得“Keep your feet off the ground”不仅有字面上的意思，也象征着一种精神上的体验：你不需要穿鞋，完全处于最自然、最轻柔的状态。现代人的生活节奏紧张，所以当你去冥想、禅修，或者静下心来思考时，你会真正意识到自己最想要什么，最在乎的是什么，最喜爱的又是什么。</p>
+<p style="text-indent:2em;margin-left:0em;">“理念上的契合是我和Charly能走到一起的原因。”Alvin说。在巴厘岛度假期间，他偶然了解到TTTM，其品牌理念立刻吸引了早已厌倦朝九晚五生活的Alvin。于是，他决定加入TTTM团队。在Alvin看来，只有当更多人因认同而喜欢上它，其价值观才能真正地被延续。</p>
+<p style="text-indent:2em;margin-left:0em;">在TTTM的发展历程中，被连接的从来不只是几张吊床，而是一群在同一种生活想象中相互认出的“同路人”。“Keep your feet off the ground”既是身体离地、暂时抽离日常的姿态，也是价值观上的共同坐标：向自然靠近，向内心靠近。正是这种理念上的契合，而不是任何制度、组织或利益的强制绑定，把来自世界各地的使用者慢慢聚拢成一个社群——他们在音乐节、集市和旅途中偶然相遇，在同一片吊床休息区里共享松弛、自由与悬浮的时刻。表面上看，这个社群没有严密的边界与层级，只是一群随时可以来去自如的人；但正因为如此，它反而形成了一种高度黏合的精神联盟：人们靠认同而停留，靠生活方式而记住彼此，让一张张吊床成为支撑这个松散却有巨大力量的共同体的柔软纽带。</p>
+<p style="text-indent:2em;margin-left:0em;">“未来，‘Ticket To The Moon’ 可能会延伸成 ‘Ticket to Iceland’或‘Ticket to Morocco’——我们为用户递上一张‘票’，带他们去特定的目的地，使用同样的背包和不同颜色的吊床。”Alvin兴奋地说道。在他看来，参与者能在短短几个小时的活动中亲身体验到品牌所倡导的那种轻松、自在、亲近自然的状态。“即便他们未来不再与我们同行，也能在自己的人生旅途中，秉承这种理念，享受每一个轻松、自然的瞬间。我觉得，这就是我认知中的理想‘社区’。”</p>
+<p style="text-indent:2em;margin-left:0em;">也正因为被同一种生活理念吸引而聚在一起，TTTM团队从来没有把自己只当作一个卖吊床的品牌，或一群在音乐节上“轻轻离地”的同好小圈子。对他们来说，这个由认同感维系的微型社群，是通向更大共同体的一块试验田：人们在吊床上学会放慢、彼此照看、与自然和平相处，那么同样的姿态也可以被带到那些远在他方、却与我们共享同一片天空与气候的真实社区之中。于是，TTTM尝试把这种柔软的关系方式外溢出去——从个人的身体经验出发，转化为对脆弱岛屿、在地文化与生态环境的长期关怀，试图以一个小社群的力量，回应我们身处其间的那个更庞大、更复杂的人类共同社会。</p>
+<p style="text-indent:2em;margin-left:0em;">自2009年起，品牌设立了基金会，长期支持印度尼西亚东部的松巴岛科迪语部落（Sumbanese Kodi）。基金会开展了健康、教育、文化与发展援助项目，例如帮助社区建设基础设施和学校，推动疟疾防治，并提供清洁饮水等。同时，基金会也为商业伙伴和有心人士提供参与机会，让更多的人能够通过企业社会责任项目或捐赠来支持社区的发展。在可持续发展方面，TTTM也在积极地实践：他们采用当地材料，并尝试创新回收方式，比如将多余的布料制作成环保袋和背包以减少浪费和环境污染。在松巴岛（Sumba），当地居民的生活因这些点滴努力而有了明显改善。此外，TTTM还与巴厘岛的非营利组织Solemen合作，捐赠印有双方标志的环保袋，在减少塑料污染的同时推广可持续发展的理念。通过这一举措，品牌希望鼓励社区成员共同践行环保行动，使用可重复利用的环保袋，同时支持Solemen为当地社区中的弱势群体提供医疗、康复及生活援助，并提高人们对影响社区的各种社会与环境问题的认知能力。</p>
+<p style="text-indent:2em;margin-left:0em;">从树与树之间，到岛与岛之间，从轻轻离地的身体，到彼此托举的社区。当一条吊床同时承托起个体的松弛、远方部落的日常与海岛环境的未来时，我们也才真正看见——被连接的，不只是使用它的人，而是我们共同生活其间的这个世界。</p>
+<p style="margin-left:0em;"><strong>在中国，解锁更多可能</strong></p>
+<p style="text-indent:2em;margin-left:0em;">对中国市场而言，已有近30年品牌历史的TTTM仍然十分“年轻”。2023年，TTTM开始入驻中国的线上平台。一年多后，TTTM在成都麓湖CPI正式开设了国内首家旗舰店，这亦是TTTM在巴厘岛之外开设的第一家面向C端的店铺。店铺坐落于湖边的小山坡上，周围有几棵大树，树与树之间悬挂着TTTM的吊床和吊椅，路过的人们不必进店便可在自然的氛围中随意体验产品。在产品营销方面，比起请明星、博主用“带货”的方式推广产品，TTTM更倾向于通过线下的实际体验来吸引客户。Alvin相信，“人们以直观的触感体验到我们的产品，才能更深刻地了解我们的品牌。”</p>
+<p style="text-indent:2em;margin-left:0em;">正因如此，TTTM在进入中国市场之后，持续地开展着线下活动。Alvin坦言：“我希望能让中国的受众群体理解到TTTM背后整体的生活方式。线上和线下推广的本质区别在于体验感，线下那种双脚离地的真实体验是无可取代的。”让Alvin印象深刻的一次线下活动是2024年TTTM组织的云南南极洛之旅，活动的绝大部分成员是TTTM在中国的客户。作为新兴的户外徒步地，美丽的南极洛在游客逐渐增多的同时也面临着环境污染问题，山间随处可见的垃圾破坏了这片美丽的土地。带着TTTM的大号环保袋，活动成员们一边徒步，一边自觉地捡拾看到的垃圾。Alvin回忆，在徒步过程中许多人出现了严重的高原反应，即使向前走200米都非常吃力，但他们依旧坚持走去拾起那些闯入眼帘的垃圾。在劳累的徒步间隙，TTTM用吊床为客户们搭建起了休息的场所。实际上，比起吊床，TTTM的包类产品更为国内客户所熟悉。但这次户外徒步活动，让亲身体验的人们真正认识到了吊床的魅力所在。与搭建帐篷相比，将吊床挂在两树之间是一种更为便捷地获得休息场所的方式——只需要绳索和树木即可轻松搭起吊床，在过程中也不会损伤树木。在南极洛的徒步活动给参与者们留下了一个美好的回忆，同时也在真实的体验中实打实地宣传到了TTTM的产品和品牌理念——这种“润物细无声”的宣传方式正契合了TTTM无比“chill”的品牌调性。</p>
+<p style="text-indent:2em;margin-left:0em;">“未来，我们希望在中国多多举办类似南极洛之旅这样的活动。”Alvin谈到，欧洲人注重吊床的功能性，会将它视为户外装备的一部分，与吊床帐篷、吊床睡袋搭配以用于过夜。而国内的大部分用户更倾向于将吊床用于亲子活动、朋友聚会、拍照等休闲场景中，大约只有5%的中国用户会把吊床作为真正意义上的户外睡眠工具。</p>
+<p style="text-indent:2em;margin-left:0em;">或许，TTTM带来的从来不只是一件“装备”，而是一张通往彼此的票——一张名为“Ticket To The Moon* 的登机牌：当我们在麓湖的湖畔、在南极洛的山谷、在城市的角落里，把吊床系在两棵树之间，身体暂时双脚离地的那一刻，我们也同时从日常的地面秩序中抽离半步，用更柔软的姿态去靠近同伴、靠近自然。有人把吊床当作严肃的户外睡眠工具，有人把它当作亲子游戏、朋友聚会、拍照留念的背景，但无论是哪一种用法，它都在悄悄完成同一件事：让陌生人有机会在同一片树荫下相遇，让原本分散的个体因为一段共同的“悬浮”经验而记住彼此。</p>
+<p style="text-indent:2em;margin-left:0em;">TTTM在中国开启的，是一个从线上到线下、从个人触感到集体行动的过程：我们在吊床上学会慢下来，在徒步捡垃圾的队伍里学会并肩同行，在湖边小店前随意一躺，就和身边的人共享了一段不必言说的松弛时光。也许这正是“Keep your feet off the ground”的真正含义：不是逃离世界，而是在稍稍离地的瞬间，重新织起人与人、人与自然在同一社区里的那些细微但顽强的连接。</p>
+</div></div>
+
   </div>
-</section>
+</article>
 
 <footer>
   <div><span class="zh-only">所有图片和文字，未经授权不得使用，侵权必究。合作&amp;邀约请联系 <a href="mailto:joycezhang1922@gmail.com">joycezhang1922@gmail.com</a>。</span><span class="en-only">All images and text are protected. Unauthorised use is prohibited and will be prosecuted. For collaborations and enquiries, contact <a href="mailto:joycezhang1922@gmail.com">joycezhang1922@gmail.com</a>.</span></div>
 </footer>
 
 <script>
-  // 首页
-  document.getElementById('home-btn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  // 认识我：滑到简历
-  document.getElementById('enter').addEventListener('click', () => document.getElementById('about').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const homeSections = [$('#cover'), $('#about'), $('#folders')];
 
-  // 文件夹展开 / 收起
-  document.querySelectorAll('.ftab').forEach(b => b.addEventListener('click', () => b.parentElement.classList.toggle('open')));
-
-  // 右侧索引条：点击跳转并展开，滚动时高亮当前分类
-  const indexBtns = document.querySelectorAll('.index button');
-  indexBtns.forEach(b => b.addEventListener('click', () => {
-    const f = document.getElementById(b.dataset.target);
-    f.classList.add('open');
-    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }));
-  function spy() {
-    const aboutTop = document.getElementById('about').getBoundingClientRect().top;
-    document.querySelector('.index').classList.toggle('show', aboutTop < window.innerHeight * 0.5);
-    let cur = null; let best = -Infinity;
-    ['f-proj', 'f-game', 'f-copy', 'f-ops'].forEach(id => {
-      const t = document.getElementById(id).getBoundingClientRect().top;
-      if (t < window.innerHeight * 0.45 && t > best) { best = t; cur = id; }
-    });
-    indexBtns.forEach(b => b.classList.toggle('on', b.dataset.target === cur));
+  // 下拉面板
+  function closePanels() {
+    $$('.ddpanel').forEach(p => p.hidden = true);
+    $$('.has-menu').forEach(b => b.setAttribute('aria-expanded', 'false'));
   }
-  window.addEventListener('scroll', spy, { passive: true });
-  spy();
+  $$('.has-menu').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const panel = b.parentElement.querySelector('.ddpanel');
+    const willOpen = panel.hidden;
+    closePanels();
+    panel.hidden = !willOpen;
+    b.setAttribute('aria-expanded', String(willOpen));
+  }));
+  document.addEventListener('click', e => { if (!e.target.closest('.dd')) closePanels(); });
+
+  // 视图切换（只在页面内存中切换，不修改网址，避免预览环境报错）
+  function show(viewId) {
+    $$('.view').forEach(v => v.classList.toggle('show', v.id === viewId));
+    homeSections.forEach(s => { s.style.display = viewId ? 'none' : ''; });
+    closePanels();
+    window.scrollTo(0, 0);
+  }
+  function goHome() { show(null); }
+
+  $('#home-btn').addEventListener('click', goHome);
+  $('#enter').addEventListener('click', () => $('#about').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => show('w-' + b.dataset.go)));
+  $$('[data-go-view]').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.goView;
+    show(t === 'home' ? null : t);
+  }));
 
   // 中英文切换
   function setLang(next) {
     document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN';
     document.title = next === 'en' ? 'Joyce Zhang · Portfolio' : '张乐 · 作品集 · Portfolio';
-    document.querySelectorAll('.ftab').forEach(b => { b.querySelector('span').innerHTML = next === 'en' ? b.dataset.en : b.dataset.zh; });
-    document.querySelectorAll('[data-zh][data-en]:not(.ftab)').forEach(el => {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => {
       el.innerHTML = next === 'en' ? el.dataset.en : el.dataset.zh;
     });
     document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.lang === next));
